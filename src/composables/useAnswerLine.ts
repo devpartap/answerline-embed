@@ -1,0 +1,277 @@
+import {ref, computed, reactive} from 'vue'
+import {useStorage} from '@vueuse/core'
+import {useRoute} from 'vue-router'
+
+// --- TYPES ---
+export interface Message {
+    role: 'user' | 'assistant'
+    content: string
+    timestamp: number
+    isError?: boolean
+}
+
+export interface Session {
+    id: string
+    title: string
+    lastUpdated: number
+    messages: Message[]
+}
+
+interface ChatResponse {
+    answer: string
+    session_id: string
+    user_id: string
+}
+
+interface ScopeState {
+    userId: any // Ref<string | null>
+    sessions: any // Ref<Record<string, Session>>
+    activeSessionId: any // Ref<string | null>
+}
+
+// --- CONFIG ---
+const API_BASE_URL = 'https://permit-exam-reflect-ohio.trycloudflare.com'
+
+// --- LOGGER ---
+const TAG = '[AnswerLine]'
+const logger = {
+    info: (msg: string, data?: any) => console.log(`%c${TAG} ℹ️ ${msg}`, 'color: #3b82f6', data || ''),
+    error: (msg: string, err?: any) => console.error(`%c${TAG} ❌ ${msg}`, 'color: #ef4444', err || '')
+}
+
+// --- SCOPE MANAGEMENT ---
+// A registry to hold the persistent state refs for each visited scope
+const stateRegistry = new Map<string, ScopeState>()
+
+/**
+ * Returns the state refs for a specific scope ID.
+ * Creates them if they don't exist yet.
+ */
+const getScopedState = (scopeId: string): ScopeState => {
+    if (!stateRegistry.has(scopeId)) {
+        logger.info(`Initializing storage for scope: ${scopeId}`)
+        stateRegistry.set(scopeId, {
+            // Unique LocalStorage keys per scope
+            userId: useStorage<string | null>(`answerline-user-${scopeId}`, null),
+            sessions: useStorage<Record<string, Session>>(`answerline-sess-${scopeId}`, {}),
+            activeSessionId: useStorage<string | null>(`answerline-active-${scopeId}`, null)
+        })
+    }
+    return stateRegistry.get(scopeId)!
+}
+
+// Global Runtime State (Shared across all scopes)
+const isLoading = ref(false)
+const serverStatus = ref<'online' | 'offline' | 'checking'>('checking')
+const tempMessages = ref<Message[]>([]) // Draft messages before session creation
+
+export const useAnswerLine = () => {
+    const route = useRoute()
+
+    // 1. Determine Scope from URL
+    const currentScope = computed(() => {
+        const path = route.path
+
+        // Logic:
+        // root -> "root"
+        // /c/karol -> "c-karol"
+        // /c/optionsailor/details -> "c-optionsailor"
+
+        if (path === '/' || path === '') return 'root'
+
+        const segments = path.split('/').filter(Boolean)
+
+        // If it follows pattern /x/y, use x-y as scope
+        if (segments.length >= 2) {
+            return `${segments[0]}-${segments[1]}`
+        }
+
+        // Otherwise just use the first segment
+        return segments[0] || 'root'
+    })
+
+    // 2. Computed Proxies
+    // These automatically switch to the correct underlying storage when route changes
+
+    const userId = computed({
+        get: () => getScopedState(currentScope.value).userId.value,
+        set: (v) => getScopedState(currentScope.value).userId.value = v
+    })
+
+    const sessions = computed(() => getScopedState(currentScope.value).sessions.value)
+
+    const activeSessionId = computed({
+        get: () => getScopedState(currentScope.value).activeSessionId.value,
+        set: (v) => getScopedState(currentScope.value).activeSessionId.value = v
+    })
+
+    // 3. Derived Data
+
+    const currentMessages = computed(() => {
+        const activeId = activeSessionId.value
+        if (activeId && sessions.value[activeId]) {
+            return sessions.value[activeId].messages
+        }
+        return tempMessages.value
+    })
+
+    const sessionList = computed(() => {
+        return Object.values(sessions.value).sort((a: any, b: any) => b.lastUpdated - a.lastUpdated)
+    })
+
+    // --- ACTIONS ---
+
+    const checkServerStatus = async () => {
+        if (serverStatus.value === 'online') return
+        serverStatus.value = 'checking'
+        try {
+            const controller = new AbortController()
+            setTimeout(() => controller.abort(), 5000)
+            const res = await fetch(`${API_BASE_URL}/`, {signal: controller.signal})
+            serverStatus.value = res.ok ? 'online' : 'offline'
+        } catch (e) {
+            serverStatus.value = 'offline'
+        }
+    }
+
+    const startNewSession = () => {
+        activeSessionId.value = null
+        tempMessages.value = []
+        logger.info(`Started new session draft in scope: ${currentScope.value}`)
+    }
+
+    const loadSession = (id: string) => {
+        if (sessions.value[id]) {
+            activeSessionId.value = id
+            tempMessages.value = []
+        }
+    }
+
+    const deleteSession = (id: string) => {
+        // Need to modify the scoped storage directly
+        const scopedSessions = getScopedState(currentScope.value).sessions
+        const newSessions = {...scopedSessions.value}
+
+        if (newSessions[id]) {
+            delete newSessions[id]
+            scopedSessions.value = newSessions // Trigger reactivity
+            if (activeSessionId.value === id) {
+                startNewSession()
+            }
+        }
+    }
+
+    const sendMessage = async (text: string) => {
+        if (!text.trim()) return
+
+        // Optimistic Update
+        const newMessage: Message = {
+            role: 'user',
+            content: text,
+            timestamp: Date.now()
+        }
+
+        if (activeSessionId.value) {
+            // Mutate the specific session in the scoped storage
+            const scopedSessions = getScopedState(currentScope.value).sessions
+            if (scopedSessions.value[activeSessionId.value]) {
+                scopedSessions.value[activeSessionId.value].messages.push(newMessage)
+            }
+        } else {
+            tempMessages.value.push(newMessage)
+        }
+
+        isLoading.value = true
+
+        try {
+            const payload = {
+                user_id: userId.value,
+                session_id: activeSessionId.value,
+                question: text,
+                // Optional: Send scope to server if needed for context
+                // scope: currentScope.value
+            }
+
+            const res = await fetch(`${API_BASE_URL}/v1/web/chat`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            })
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`)
+
+            const data: ChatResponse = await res.json()
+            const state = getScopedState(currentScope.value)
+
+            // Handle New Session Creation
+            if (!activeSessionId.value && data.session_id) {
+                const newSessionId = data.session_id
+
+                // Create new session entry
+                const newSessionObj: Session = {
+                    id: newSessionId,
+                    title: text.slice(0, 30) + (text.length > 30 ? '...' : ''),
+                    lastUpdated: Date.now(),
+                    messages: [...tempMessages.value]
+                }
+
+                // Update Ref
+                state.sessions.value = {
+                    ...state.sessions.value,
+                    [newSessionId]: newSessionObj
+                }
+
+                state.activeSessionId.value = newSessionId
+                tempMessages.value = []
+            }
+
+            // Update User ID
+            if (data.user_id) state.userId.value = data.user_id
+
+            // Handle Response
+            const botMsg: Message = {
+                role: 'assistant',
+                content: data.answer,
+                timestamp: Date.now()
+            }
+
+            if (state.activeSessionId.value && state.sessions.value[state.activeSessionId.value]) {
+                state.sessions.value[state.activeSessionId.value].messages.push(botMsg)
+                state.sessions.value[state.activeSessionId.value].lastUpdated = Date.now()
+            }
+
+        } catch (e: any) {
+            logger.error('Send failed', e)
+            const errorMsg: Message = {
+                role: 'assistant',
+                content: "I'm having trouble connecting to the server.",
+                timestamp: Date.now(),
+                isError: true
+            }
+
+            if (activeSessionId.value) {
+                const state = getScopedState(currentScope.value)
+                state.sessions.value[activeSessionId.value].messages.push(errorMsg)
+            } else {
+                tempMessages.value.push(errorMsg)
+            }
+        } finally {
+            isLoading.value = false
+        }
+    }
+
+    return {
+        userId,
+        activeSessionId,
+        currentMessages,
+        sessionList,
+        isLoading,
+        serverStatus,
+        currentScope, // Exposed for debugging if needed
+        checkServerStatus,
+        sendMessage,
+        startNewSession,
+        loadSession,
+        deleteSession
+    }
+}
