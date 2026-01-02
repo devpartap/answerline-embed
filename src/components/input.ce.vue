@@ -75,3 +75,7 @@ const handleKeydown = (e: KeyboardEvent) => {
     </button>
   </div>
 </template>
+
+<style>
+@unocss-placeholder
+</style>

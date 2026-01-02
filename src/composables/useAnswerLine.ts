@@ -1,6 +1,5 @@
-import {ref, computed, reactive} from 'vue'
+import {ref, computed} from 'vue'
 import {useStorage} from '@vueuse/core'
-import {useRoute} from 'vue-router'
 
 // --- TYPES ---
 export interface Message {
@@ -30,7 +29,7 @@ interface ScopeState {
 }
 
 // --- CONFIG ---
-const API_BASE_URL = 'https://permit-exam-reflect-ohio.trycloudflare.com'
+const API_BASE_URL = 'https://expertise-indices-physicians-requiring.trycloudflare.com'
 
 // --- LOGGER ---
 const TAG = '[AnswerLine]'
@@ -66,16 +65,13 @@ const serverStatus = ref<'online' | 'offline' | 'checking'>('checking')
 const tempMessages = ref<Message[]>([]) // Draft messages before session creation
 
 export const useAnswerLine = () => {
-    const route = useRoute()
 
+    const getCurrentPath = () => window.history.state?.current || window.location.pathname
+    const route = {path: getCurrentPath()}
     // 1. Determine Scope from URL
     const currentScope = computed(() => {
         const path = route.path
-
-        // Logic:
-        // root -> "root"
-        // /c/karol -> "c-karol"
-        // /c/optionsailor/details -> "c-optionsailor"
+        
 
         if (path === '/' || path === '') return 'root'
 

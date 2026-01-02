@@ -1,6 +1,6 @@
 <!-- components/Shared/AnswerLine/History.vue -->
 <script setup lang="ts">
-import {useAnswerLine} from '~/composables/useAnswerLine'
+import {useAnswerLine} from "../composables/useAnswerLine.ts";
 
 const emit = defineEmits(['select'])
 const {sessionList, deleteSession} = useAnswerLine()
@@ -63,3 +63,7 @@ const formatDate = (ts: number) => {
     </div>
   </div>
 </template>
+
+<style>
+@unocss-placeholder
+</style>

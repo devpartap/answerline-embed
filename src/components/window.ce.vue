@@ -1,7 +1,7 @@
 <!-- components/Shared/AnswerLine/Window.vue -->
 <script setup lang="ts">
 import {ref, watch, nextTick, computed} from 'vue'
-import {useAnswerLine} from '~/composables/useAnswerLine'
+import {useAnswerLine} from "../composables/useAnswerLine.ts";
 
 defineProps<{ isOpen: boolean }>()
 defineEmits(['close'])
@@ -57,6 +57,7 @@ const toggleMaximize = () => {
 </script>
 
 <template>
+
   <div
       v-if="isOpen"
       class="flex flex-col overflow-hidden rounded-2xl shadow-2xl ring-1 ring-black/10 font-sans transition-all duration-300 ease-in-out"

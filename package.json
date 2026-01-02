@@ -9,13 +9,17 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@unocss/vite": "^66.5.12",
+    "@vueuse/core": "^14.1.0",
     "vue": "^3.5.24"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
+    "@unocss/preset-uno": "^66.5.12",
     "@vitejs/plugin-vue": "^6.0.1",
     "@vue/tsconfig": "^0.8.1",
     "typescript": "~5.9.3",
+    "unocss": "^66.5.12",
     "vite": "^7.2.4",
     "vue-tsc": "^3.1.4"
   }

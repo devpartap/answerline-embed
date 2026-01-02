@@ -3,19 +3,34 @@ import vue from '@vitejs/plugin-vue'
 import { resolve } from 'path'
 import packageJson from './package.json' // Import version
 
+import UnoCSS from 'unocss/vite'
+
 export default defineConfig({
-  plugins: [vue()],
-  build: {
-    lib: {
-      entry: resolve(__dirname, 'src/widget.ts'),
-      name: 'MyWidget',
-      fileName: (format) => `widget.${packageJson.version}.${format}.js`
-    },
+      plugins: [
+        UnoCSS({
+          mode: 'shadow-dom',
+        }),
+        vue(),
+      ],
+      build: {
+        lib: {
+          entry: resolve(__dirname, 'src/widget.ts'),
+          name: 'AnswerLineWidget',
+          fileName: (format) => `widget.${packageJson.version}.${format}.js`
+        },
+
     rollupOptions: {
-      // Ensure specific dependencies are externalized if necessary
-      // For a standalone widget, you usually want to bundle Vue
-      // unless you are sure the host has it (unlikely).
-      // So keep 'vue' INSIDE the bundle for maximum portability.
+      output: {
+        // Ensure manualChunks helps separate heavy vendor libs if not lazy loading
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            // Bundle Vue and core deps together, split the rest
+            if (id.includes('vue') || id.includes('@vueuse')) {
+              return 'vendor-core';
+            }
+          }
+        }
+      }
     },
     // Minify output
     minify: 'terser'
@@ -23,5 +38,8 @@ export default defineConfig({
   // Define environment variables for creating the component
   define: {
     'process.env': {}
-  }
+  },
+
 })
+
+
