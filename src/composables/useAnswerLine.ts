@@ -144,7 +144,6 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
         }
 
         if (activeSessionId.value) {
-            // Mutate the specific session in the scoped storage
             const scopedSessions = getScopedState(currentScope.value).sessions
             const currentSession = scopedSessions.value[activeSessionId.value]
             if (currentSession?.messages) {
@@ -161,13 +160,11 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
                 user_id: userId.value,
                 session_id: activeSessionId.value,
                 question: text,
-                // Optional: Send scope to server if needed for context
-                // scope: currentScope.value
             }
 
             const res = await fetch(`${API_BASE_URL}/v1/web/chat`, {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
 
@@ -180,7 +177,6 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
             if (!activeSessionId.value && data.session_id) {
                 const newSessionId = data.session_id
 
-                // Create new session entry
                 const newSessionObj: Session = {
                     id: newSessionId,
                     title: text.slice(0, 30) + (text.length > 30 ? '...' : ''),
@@ -188,7 +184,6 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
                     messages: [...tempMessages.value]
                 }
 
-                // Update Ref
                 state.sessions.value = {
                     ...state.sessions.value,
                     [newSessionId]: newSessionObj
@@ -201,14 +196,39 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
             // Update User ID
             if (data.user_id) state.userId.value = data.user_id
 
+            console.log(data)
+
+            // 🔹 Parse answer JSON string
+            let parsedAnswer: {
+                answer: string
+                next_questions?: string[]
+            }
+
+            try {
+                parsedAnswer =
+                    typeof data.answer === 'string'
+                        ? JSON.parse(data.answer)
+                        : data.answer
+            } catch (err) {
+                console.error('Failed to parse answer JSON', err)
+                parsedAnswer = {
+                    answer: data.answer as unknown as string
+                }
+            }
+
             // Handle Response
             const botMsg: Message = {
                 role: 'assistant',
-                content: data.answer,
+                content: parsedAnswer.answer,
+                next_questions: parsedAnswer.next_questions ?? [],
                 timestamp: Date.now()
             }
 
-            const currentActiveSession = state.sessions.value[state.activeSessionId.value ?? '']
+            console.log(botMsg)
+
+            const currentActiveSession =
+                state.sessions.value[state.activeSessionId.value ?? '']
+
             if (state.activeSessionId.value && currentActiveSession?.messages) {
                 currentActiveSession.messages.push(botMsg)
                 currentActiveSession.lastUpdated = Date.now()
@@ -216,6 +236,7 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
 
         } catch (e: any) {
             logger.error('Send failed', e)
+
             const errorMsg: Message = {
                 role: 'assistant',
                 content: "I'm having trouble connecting to the server.",
@@ -236,6 +257,7 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
             isLoading.value = false
         }
     }
+
 
     return {
         userId,

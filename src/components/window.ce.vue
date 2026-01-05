@@ -2,7 +2,7 @@
 // components/Shared/AnswerLine/Window.vue
 import { ref, watch, nextTick, computed } from 'vue'
 import { useAnswerLine } from "../composables/useAnswerLine.ts"
-import Toolbar from "./toolbar.vue" // New sidebar component
+import Toolbar from "./toolbar.vue"
 import history from "../components/history.ce.vue"
 import ChatInput from "../components/input.ce.vue"
 
@@ -37,6 +37,16 @@ const headerTitle = computed(() => {
   return activeSessionId.value ? 'Chat' : 'New Chat'
 })
 
+// Helper to check if this is the latest assistant message
+const isLatestAssistantMessage = (index: number) => {
+  if (currentMessages.value[index].role !== 'assistant') return false
+  // Find if there's any assistant message after this one
+  for (let i = index + 1; i < currentMessages.value.length; i++) {
+    if (currentMessages.value[i].role === 'assistant') return false
+  }
+  return true
+}
+
 // Auto-scroll logic
 const scrollToBottom = async () => {
   await nextTick()
@@ -66,6 +76,10 @@ const toggleView = () => {
 
 const toggleMaximize = () => {
   isMaximized.value = !isMaximized.value
+}
+
+const handleNextQuestionClick = (question: string) => {
+  sendMessage(question)
 }
 
 </script>
@@ -189,34 +203,67 @@ const toggleMaximize = () => {
               <div
                   v-for="(msg, index) in currentMessages"
                   :key="msg.role + index"
-                  class="max-w-[85%] px-4 py-3 text-[13.5px] leading-relaxed shadow-sm relative group"
-                  :class="[
-                    msg.role === 'user' ? 'self-end rounded-[22px] rounded-tr-[4px]' : 'self-start rounded-[22px] rounded-tl-[4px]',
-                    msg.isError ? 'ring-1 ring-red-400/50 bg-red-50 text-red-600' : ''
-                  ]"
-                  :style="msg.role === 'user' && !msg.isError
-                    ? {
-                        backgroundColor: 'var(--color-primary)',
-                        color: 'var(--color-surface)',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-                      }
-                    : !msg.isError
-                        ? {
-                            backgroundColor: '#f1f1f1',
-                            color: 'var(--color-text-dark)',
-                            boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-                          }
-                        : {}"
+                  class="flex flex-col gap-2.5"
+                  :class="msg.role === 'user' ? 'items-end' : 'items-start'"
               >
+                <!-- Message Bubble -->
                 <div
-                    v-if="msg.role === 'assistant'"
-                    class="prose prose-sm max-w-none prose-p:my-1 prose-headings:my-2 prose-ul:my-1 prose-li:my-0"
-                    style="color: var(--color-text-dark)"
-                    v-html="msg.content"
-                ></div>
-                <div v-else>
-                  {{ msg.content }}
+                    class="max-w-[85%] px-4 py-3 text-[13.5px] leading-relaxed shadow-sm relative group"
+                    :class="[
+                      msg.role === 'user' ? 'rounded-[22px] rounded-tr-[4px]' : 'rounded-[22px] rounded-tl-[4px]',
+                      msg.isError ? 'ring-1 ring-red-400/50 bg-red-50 text-red-600' : ''
+                    ]"
+                    :style="msg.role === 'user' && !msg.isError
+                      ? {
+                          backgroundColor: 'var(--color-primary)',
+                          color: 'var(--color-surface)',
+                          boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                        }
+                      : !msg.isError
+                          ? {
+                              backgroundColor: '#f1f1f1',
+                              color: 'var(--color-text-dark)',
+                              boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                            }
+                          : {}"
+                >
+                  <div
+                      v-if="msg.role === 'assistant'"
+                      class="prose prose-sm max-w-none prose-p:my-1 prose-headings:my-2 prose-ul:my-1 prose-li:my-0"
+                      style="color: var(--color-text-dark)"
+                      v-html="msg.content"
+                  ></div>
+                  <div v-else>
+                    {{ msg.content }}
+                  </div>
                 </div>
+
+                <!-- Next Questions (Only for latest assistant message) -->
+                <TransitionGroup
+                    v-if="msg.role === 'assistant' && isLatestAssistantMessage(index) && msg.next_questions && msg.next_questions.length > 0 && !isLoading"
+                    name="next-question"
+                    tag="div"
+                    class="flex flex-col gap-2 max-w-[85%]"
+                >
+                  <button
+                      v-for="(question, qIndex) in msg.next_questions"
+                      :key="question"
+                      @click="handleNextQuestionClick(question)"
+                      class="group text-left px-4 py-2.5 rounded-full border text-xs font-medium transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 animate-next-question"
+                      :style="{
+                        animationDelay: `${400 + (qIndex * 100)}ms`,
+                        backgroundColor: 'color-mix(in srgb, var(--color-surface) 60%, transparent)',
+                        borderColor: 'color-mix(in srgb, var(--color-text) 15%, transparent)',
+                        color: 'var(--color-text)',
+                        backdropFilter: 'blur(8px)'
+                      }"
+                  >
+                    <div class="flex items-center gap-2">
+
+                      <span class="line-clamp-2">{{ question }}</span>
+                    </div>
+                  </button>
+                </TransitionGroup>
               </div>
             </TransitionGroup>
 
@@ -303,6 +350,38 @@ const toggleMaximize = () => {
 .msg-leave-active { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); position: absolute; }
 .msg-enter-from { opacity: 0; transform: translateY(20px) scale(0.95); }
 .msg-leave-to { opacity: 0; transform: scale(0.9); }
+
+/* Next Question Animations */
+.next-question-enter-active {
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.next-question-leave-active {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.6, 1);
+}
+.next-question-enter-from {
+  opacity: 0;
+  transform: translateY(10px) scale(0.95);
+}
+.next-question-leave-to {
+  opacity: 0;
+  transform: translateX(-10px) scale(0.95);
+}
+
+@keyframes nextQuestionFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-next-question {
+  opacity: 0;
+  animation: nextQuestionFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
 
 @keyframes scaleIn { from { opacity: 0; transform: scale(0.96) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 .animate-scale-in { animation: scaleIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }

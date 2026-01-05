@@ -3,7 +3,8 @@ import type {ComputedRef, Ref} from "vue";
 
 export interface Message {
     role: 'user' | 'assistant'
-    content: string
+    content: string,
+    next_questions?:string[]
     timestamp: number
     isError?: boolean
 }
@@ -16,7 +17,10 @@ export interface Session {
 }
 
 export interface ChatResponse {
-    answer: string
+    answer: {
+        answer: string
+        next_questions:string[]
+    }
     session_id: string
     user_id: string
 }
