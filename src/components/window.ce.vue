@@ -1,7 +1,10 @@
-<!-- components/Shared/AnswerLine/Window.vue -->
 <script setup lang="ts">
-import {ref, watch, nextTick, computed} from 'vue'
-import {useAnswerLine} from "../composables/useAnswerLine.ts";
+// components/Shared/AnswerLine/Window.vue
+import { ref, watch, nextTick, computed } from 'vue'
+import { useAnswerLine } from "../composables/useAnswerLine.ts"
+import Toolbar from "./toolbar.vue" // New sidebar component
+import history from "../components/history.ce.vue"
+import ChatInput from "../components/input.ce.vue"
 
 defineProps<{ isOpen: boolean }>()
 defineEmits(['close'])
@@ -21,20 +24,30 @@ const viewMode = ref<'chat' | 'history'>('chat')
 const chatBodyRef = ref<HTMLElement | null>(null)
 const isMaximized = ref(false)
 
-// Computed title
+const starterOptions = [
+  { label: 'Know about our services', message: 'What are your services?' },
+  { label: 'Who are our biggest customers', message: 'Who are your biggest customers?' },
+  { label: 'Can you help me with my problem', message: 'Can you help me with my problem?' },
+  { label: 'What are the top brands we have worked with', message: 'What are the top brands you have worked with?' },
+]
+
+// Computed title (still useful for internal logic if needed)
 const headerTitle = computed(() => {
   if (viewMode.value === 'history') return 'History'
   return activeSessionId.value ? 'Chat' : 'New Chat'
 })
 
-// Auto-scroll
+// Auto-scroll logic
 const scrollToBottom = async () => {
   await nextTick()
-  if (chatBodyRef.value) chatBodyRef.value.scrollTop = chatBodyRef.value.scrollHeight
+  if (chatBodyRef.value) {
+    chatBodyRef.value.scrollTop = chatBodyRef.value.scrollHeight
+  }
 }
+
 watch([currentMessages, isLoading, viewMode], () => {
   if (viewMode.value === 'chat') scrollToBottom()
-}, {deep: true})
+}, { deep: true })
 
 // Actions
 const handleNewChat = () => {
@@ -54,194 +67,252 @@ const toggleView = () => {
 const toggleMaximize = () => {
   isMaximized.value = !isMaximized.value
 }
+
 </script>
 
 <template>
-
+  <!-- Wrapper: Flex container to hold Sidebar + Main Window side-by-side -->
   <div
       v-if="isOpen"
-      class="flex flex-col overflow-hidden rounded-2xl shadow-2xl ring-1 ring-black/10 font-sans transition-all duration-300 ease-in-out"
-      :class="isMaximized ? 'h-[80vh] max-h-[1000px] w-auto aspect-[0.55]'  : 'h-[600px] w-auto aspect-[0.55]'"
-      :style="{ backgroundColor: 'var(--color-surface)' }"
+      class="flex items-start gap-3 font-sans transition-all duration-500 ease-out animate-scale-in"
+      :class="isMaximized ? 'h-[85vh] max-h-[1000px] w-auto aspect-[0.7]' : 'h-[60vh] w-auto aspect-[0.65]'"
   >
-    <!-- Header -->
-    <div
-        class="flex items-center justify-between px-4 py-3 shrink-0 relative z-10"
-        :style="{ backgroundColor: 'var(--color-primary)', color: 'var(--color-surface)' }"
-    >
-      <div class="flex items-center gap-3">
-        <!-- History Toggle Button -->
-        <button
-            @click="toggleView"
-            class="p-1.5 rounded-full hover:bg-white/10 transition-colors"
-            :title="viewMode === 'chat' ? 'View History' : 'Back to Chat'"
-        >
-          <svg v-if="viewMode === 'chat'" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-               fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="8" y1="6" x2="21" y2="6"></line>
-            <line x1="8" y1="12" x2="21" y2="12"></line>
-            <line x1="8" y1="18" x2="21" y2="18"></line>
-            <line x1="3" y1="6" x2="3.01" y2="6"></line>
-            <line x1="3" y1="12" x2="3.01" y2="12"></line>
-            <line x1="3" y1="18" x2="3.01" y2="18"></line>
-          </svg>
-          <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-        </button>
 
-        <div class="flex flex-col">
-          <span class="font-bold text-base leading-tight">{{ headerTitle }}</span>
-          <div class="flex items-center gap-1.5 mt-0.5">
-             <span
-                 class="block w-1.5 h-1.5 rounded-full shadow-sm"
-                 :class="{
-                    'bg-green-400': serverStatus === 'online',
-                    'bg-red-400': serverStatus === 'offline',
-                    'bg-yellow-400 animate-pulse': serverStatus === 'checking'
-                }"
-             ></span>
-            <span class="text-[10px] opacity-80 font-medium tracking-wide uppercase">
-                {{ serverStatus === 'online' ? 'Online' : 'Offline' }}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1">
-        <!-- New Chat Button -->
-        <button
-            @click="handleNewChat"
-            class="p-1.5 rounded-full hover:bg-white/10 transition-colors"
-            title="Start New Chat"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-        </button>
-
-        <!-- Maximize/Minimize Button -->
-        <button
-            @click="toggleMaximize"
-            class="p-1.5 rounded-full hover:bg-white/10 transition-colors"
-            :title="isMaximized ? 'Minimize' : 'Maximize'"
-        >
-          <svg v-if="!isMaximized" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-               fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 3 21 3 21 9"></polyline>
-            <polyline points="9 21 3 21 3 15"></polyline>
-            <line x1="21" y1="3" x2="14" y2="10"></line>
-            <line x1="3" y1="21" x2="10" y2="14"></line>
-          </svg>
-          <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="4 14 10 14 10 20"></polyline>
-            <polyline points="20 10 14 10 14 4"></polyline>
-            <line x1="14" y1="10" x2="21" y2="3"></line>
-            <line x1="3" y1="21" x2="10" y2="14"></line>
-          </svg>
-        </button>
-
-        <!-- Close Button -->
-        <button
-            @click="$emit('close')"
-            class="p-1.5 rounded-full hover:bg-white/10 transition-colors"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- MAIN CONTENT AREA -->
-    <div
-        class="flex-1 overflow-hidden flex flex-col relative"
-        :style="{ backgroundColor: 'color-mix(in srgb, var(--color-background) 95%, white)' }"
-    >
-      <!-- MODE: HISTORY LIST -->
-      <shared-answerline-history
-          v-if="viewMode === 'history'"
-          @select="handleSelectSession"
-      />
-
-      <!-- MODE: CHAT MESSAGES -->
-      <div
-          v-else
-          ref="chatBodyRef"
-          class="flex-1 overflow-y-auto p-4 flex flex-col gap-4 scroll-smooth"
-      >
-        <!-- Welcome (Empty State) -->
-        <div
-            v-if="currentMessages.length === 0"
-            class="my-auto text-center px-6 opacity-60"
-        >
-          <div class="w-12 h-12 bg-black/5 rounded-full flex items-center justify-center mx-auto mb-3"
-               :style="{color: '#ffffff'}">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-            </svg>
-          </div>
-          <p class="text-sm font-medium" :style="{color: '#ffffff'}">Start a new conversation</p>
-        </div>
-
-        <!-- Messages -->
-        <div
-            v-for="(msg, index) in currentMessages"
-            :key="index"
-            class="max-w-[85%] px-3.5 py-2.5 shadow-sm text-sm leading-relaxed break-words"
-            :class="[
-                msg.role === 'user' ? 'self-end rounded-2xl rounded-tr-sm' : 'self-start rounded-2xl rounded-tl-sm',
-                msg.isError ? 'ring-1 ring-red-400/50 bg-red-50 text-red-600' : ''
-            ]"
-            :style="msg.role === 'user' && !msg.isError
-                ? { backgroundColor: 'var(--color-primary)', color: 'var(--color-surface)' }
-                : !msg.isError
-                    ? { backgroundColor: 'var(--color-surface)', color: 'var(--color-text)' }
-                    : {}"
-        >
-          <!-- User messages usually remain plain text, AI messages are HTML -->
-          <div
-              v-if="msg.role === 'assistant'"
-              class="prose prose-sm max-w-none prose-p:my-1 prose-headings:my-2 prose-ul:my-1 prose-li:my-0"
-              v-html="msg.content"
-          ></div>
-          <div v-else>
-            {{ msg.content }}
-          </div>
-        </div>
-
-
-        <!-- Loading Indicator -->
-        <div v-if="isLoading" class="self-start max-w-[85%] rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm"
-             :style="{ backgroundColor: 'var(--color-surface)' }">
-          <div class="flex gap-1.5">
-            <span class="w-1.5 h-1.5 bg-black/30 rounded-full animate-bounce"></span>
-            <span class="w-1.5 h-1.5 bg-black/30 rounded-full animate-bounce [animation-delay:0.15s]"></span>
-            <span class="w-1.5 h-1.5 bg-black/30 rounded-full animate-bounce [animation-delay:0.3s]"></span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Input Area (Only show in Chat mode) -->
-    <shared-answerline-input
-        v-if="viewMode === 'chat'"
-        :is-loading="isLoading"
-        :is-offline="serverStatus === 'offline'"
-        @send="sendMessage"
+    <!-- LEFT SIDEBAR (Floating Buttons) -->
+    <Toolbar
+        :view-mode="viewMode"
+        :is-maximized="isMaximized"
+        @toggle-view="toggleView"
+        @toggle-maximize="toggleMaximize"
+        @new-chat="handleNewChat"
+        class="sticky top-0 z-50"
     />
 
-    <div class="py-1.5 text-center border-t border-black/5" :style="{ backgroundColor: 'var(--color-surface)' }">
-      <p class="text-[9px] font-semibold tracking-wider opacity-40 uppercase" :style="{ color: 'var(--color-text)' }">
-        Powered by AnswerLine
-      </p>
+    <!-- RIGHT MAIN WINDOW -->
+    <div
+        class="flex-1 h-full flex flex-col overflow-hidden rounded-[32px] shadow-2xl ring-1"
+        :style="{
+        backgroundColor: 'var(--color-background)',
+        borderColor: 'color-mix(in srgb, var(--color-text-dark) 10%, transparent)',
+        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
+      }"
+    >
+      <!-- Tiny Status Bar (Minimal Header replacement just for Status) -->
+      <div
+          class="absolute top-5 right-6 z-30 flex items-center gap-2 pointer-events-none mix-blend-difference"
+          style="color: var(--color-text-dark);"
+      >
+        <span class="text-[10px] font-bold tracking-wider opacity-40 uppercase">
+          {{ serverStatus === 'online' ? 'Online' : 'Offline' }}
+        </span>
+        <span
+            class="block w-1.5 h-1.5 rounded-full shadow-sm"
+            :class="{
+              'bg-emerald-500': serverStatus === 'online',
+              'bg-red-500': serverStatus === 'offline',
+              'bg-amber-400': serverStatus === 'checking'
+          }"
+        ></span>
+      </div>
+
+      <!-- MAIN CONTENT AREA -->
+      <div
+          class="flex-1 overflow-hidden flex flex-col relative"
+          :style="{ backgroundColor: 'var(--color-background)' }"
+      >
+        <history
+            v-if="viewMode === 'history'"
+            @select="handleSelectSession"
+            class="animate-slide-in h-full pt-10"
+        />
+
+        <template v-else>
+          <!-- Chat Area -->
+          <div
+              ref="chatBodyRef"
+              class="flex-1 overflow-y-auto px-6 pt-12 flex flex-col gap-6 scroll-smooth custom-scrollbar relative z-0"
+              style="padding-bottom: 110px;"
+          >
+            <!-- Welcome Screen -->
+            <div
+                v-if="currentMessages.length === 0"
+                class="flex flex-col justify-center h-full pb-10"
+            >
+              <!-- Facepile -->
+              <div class="flex -space-x-4 mb-8 justify-center opacity-90 animate-fade-in-up" style="animation-delay: 0ms">
+                <img class="w-14 h-14 rounded-full border-4 object-cover shadow-sm z-30"
+                     :style="{ borderColor: 'var(--color-background)' }"
+                     src="https://i.pravatar.cc/150?img=68" alt="Agent 1">
+                <img class="w-14 h-14 rounded-full border-4 object-cover shadow-sm z-20"
+                     :style="{ borderColor: 'var(--color-background)' }"
+                     src="https://i.pravatar.cc/150?img=44" alt="Agent 2">
+                <img class="w-14 h-14 rounded-full border-4 object-cover shadow-sm z-10"
+                     :style="{ borderColor: 'var(--color-background)' }"
+                     src="https://i.pravatar.cc/150?img=32" alt="Agent 3">
+              </div>
+
+              <div class="text-center space-y-2 mb-10 animate-fade-in-up" style="animation-delay: 100ms">
+                <h2 class="text-2xl font-bold tracking-tight" :style="{ color: 'var(--color-text)' }">
+                  Hello <span class="animate-wave inline-block origin-[70%_70%]">👋</span>
+                </h2>
+                <p class="text-sm opacity-60 max-w-[240px] mx-auto leading-relaxed" :style="{ color: 'var(--color-text)' }">
+                  How can we help you today?
+                </p>
+              </div>
+
+              <!-- Starter Cards -->
+              <div class="grid gap-2.5 max-w-[280px] mx-auto w-full">
+                <button
+                    v-for="(option, index) in starterOptions"
+                    :key="index"
+                    @click="sendMessage(option.message)"
+                    class="group text-left px-4 py-3.5 rounded-2xl border transition-all duration-300 animate-fade-in-up hover:shadow-md hover:-translate-y-0.5"
+                    :style="{
+                      animationDelay: `${200 + (index * 75)}ms`,
+                      backgroundColor: 'var(--color-surface)',
+                      borderColor: ' var(--color-text)',
+                      color: 'var(--color-text)'
+                    }"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium">{{ option.label }}</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-30 group-hover:opacity-100 group-hover:translate-x-1 transition-all">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Message Stream -->
+            <TransitionGroup name="msg" tag="div" class="flex flex-col gap-4">
+              <div
+                  v-for="(msg, index) in currentMessages"
+                  :key="msg.role + index"
+                  class="max-w-[85%] px-4 py-3 text-[13.5px] leading-relaxed shadow-sm relative group"
+                  :class="[
+                    msg.role === 'user' ? 'self-end rounded-[22px] rounded-tr-[4px]' : 'self-start rounded-[22px] rounded-tl-[4px]',
+                    msg.isError ? 'ring-1 ring-red-400/50 bg-red-50 text-red-600' : ''
+                  ]"
+                  :style="msg.role === 'user' && !msg.isError
+                    ? {
+                        backgroundColor: 'var(--color-primary)',
+                        color: 'var(--color-surface)',
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                      }
+                    : !msg.isError
+                        ? {
+                            backgroundColor: '#f1f1f1',
+                            color: 'var(--color-text-dark)',
+                            boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                          }
+                        : {}"
+              >
+                <div
+                    v-if="msg.role === 'assistant'"
+                    class="prose prose-sm max-w-none prose-p:my-1 prose-headings:my-2 prose-ul:my-1 prose-li:my-0"
+                    style="color: var(--color-text-dark)"
+                    v-html="msg.content"
+                ></div>
+                <div v-else>
+                  {{ msg.content }}
+                </div>
+              </div>
+            </TransitionGroup>
+
+
+            <!-- Loading Indicator -->
+            <div v-if="isLoading"
+                 class="self-start max-w-[60px] rounded-[22px] rounded-tl-[4px] px-4 py-3.5 shadow-sm border animate-pulse-slow"
+                 :style="{
+                   backgroundColor: 'var(--color-text)',
+                   borderColor: 'color-mix(in srgb, var(--color-text) 5%, transparent)'
+                 }"
+            >
+              <div class="flex gap-1.5 items-center justify-center h-full">
+                <span class="w-1.5 h-1.5 rounded-full animate-bounce [animation-delay:-0.3s]" :style="{ backgroundColor: 'color-mix(in srgb, var(--color-text-dark) 40%, transparent)' }"></span>
+                <span class="w-1.5 h-1.5 rounded-full animate-bounce [animation-delay:-0.15s]" :style="{ backgroundColor: 'color-mix(in srgb, var(--color-text-dark) 40%, transparent)' }"></span>
+                <span class="w-1.5 h-1.5 rounded-full animate-bounce" :style="{ backgroundColor: 'color-mix(in srgb, var(--color-text-dark) 40%, transparent)' }"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Metal Dock Input -->
+          <div class="absolute bottom-6 left-6 right-6 z-20">
+            <div
+                class="input-dock relative rounded-[26px] overflow-hidden transition-all duration-300"
+                :class="serverStatus === 'offline' ? 'opacity-80 grayscale' : ''"
+            >
+              <ChatInput
+                  :is-loading="isLoading"
+                  :is-offline="serverStatus === 'offline'"
+                  @send="sendMessage"
+                  class="w-full"
+              />
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Footer -->
+      <div class="py-2.5 text-center border-t relative z-20 backdrop-blur-sm"
+           :style="{
+             backgroundColor: 'color-mix(in srgb, var(--color-background) 95%, transparent)',
+             borderColor: 'color-mix(in srgb, var(--color-text-dark) 4%, transparent)'
+           }">
+        <p class="text-[9px] font-bold tracking-widest opacity-30 uppercase hover:opacity-100 transition-opacity cursor-default" :style="{ color: 'var(--color-text)' }">
+          Powered by AnswerLine
+        </p>
+      </div>
     </div>
   </div>
 </template>
+
+<style>
+@import '../assets/css/style.css';
+@unocss-placeholder
+
+  /* Re-using existing animations & styles */
+.input-dock {
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in srgb, var(--color-text) 40%, transparent);
+  box-shadow:
+      0 10px 40px -10px rgba(0,0,0,0.15),
+      0 0 0 1px color-mix(in srgb, var(--color-text-dark) 3%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--color-text) 20%, transparent);
+  transform: translateZ(0);
+}
+
+.input-dock:focus-within {
+  background: color-mix(in srgb, var(--color-surface) 95%, transparent);
+  box-shadow:
+      0 20px 50px -12px rgba(0,0,0,0.2),
+      0 0 0 1px color-mix(in srgb, var(--color-primary) 30%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--color-text) 40%, transparent);
+  transform: translateY(-2px);
+}
+
+.custom-scrollbar::-webkit-scrollbar { width: 5px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-text) 10%, transparent); border-radius: 10px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--color-text) 20%, transparent); }
+
+.msg-enter-active { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.msg-leave-active { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); position: absolute; }
+.msg-enter-from { opacity: 0; transform: translateY(20px) scale(0.95); }
+.msg-leave-to { opacity: 0; transform: scale(0.9); }
+
+@keyframes scaleIn { from { opacity: 0; transform: scale(0.96) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.animate-scale-in { animation: scaleIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+
+@keyframes slideIn { from { opacity: 0; transform: translateX(-15px); } to { opacity: 1; transform: translateX(0); } }
+.animate-slide-in { animation: slideIn 0.3s ease-out forwards; }
+
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fade-in-up { opacity: 0; animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+@keyframes wave { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(15deg); } 75% { transform: rotate(-10deg); } }
+.animate-wave { animation: wave 1.5s ease-in-out infinite; display: inline-block; }
+</style>

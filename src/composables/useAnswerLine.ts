@@ -1,35 +1,11 @@
-import {ref, computed} from 'vue'
+import {ref, computed,} from 'vue'
 import {useStorage} from '@vueuse/core'
 
-// --- TYPES ---
-export interface Message {
-    role: 'user' | 'assistant'
-    content: string
-    timestamp: number
-    isError?: boolean
-}
 
-export interface Session {
-    id: string
-    title: string
-    lastUpdated: number
-    messages: Message[]
-}
-
-interface ChatResponse {
-    answer: string
-    session_id: string
-    user_id: string
-}
-
-interface ScopeState {
-    userId: any // Ref<string | null>
-    sessions: any // Ref<Record<string, Session>>
-    activeSessionId: any // Ref<string | null>
-}
+import type {Message, Session, ChatResponse, ScopeState, UseAnswerLineReturn} from '../types/embed.types.ts';
 
 // --- CONFIG ---
-const API_BASE_URL = 'https://expertise-indices-physicians-requiring.trycloudflare.com'
+const API_BASE_URL = import.meta.env.VITE_SERVER_URL
 
 // --- LOGGER ---
 const TAG = '[AnswerLine]'
@@ -64,14 +40,14 @@ const isLoading = ref(false)
 const serverStatus = ref<'online' | 'offline' | 'checking'>('checking')
 const tempMessages = ref<Message[]>([]) // Draft messages before session creation
 
-export const useAnswerLine = () => {
+export const useAnswerLine = (): UseAnswerLineReturn => {
 
     const getCurrentPath = () => window.history.state?.current || window.location.pathname
     const route = {path: getCurrentPath()}
     // 1. Determine Scope from URL
     const currentScope = computed(() => {
         const path = route.path
-        
+
 
         if (path === '/' || path === '') return 'root'
 
@@ -112,12 +88,12 @@ export const useAnswerLine = () => {
     })
 
     const sessionList = computed(() => {
-        return Object.values(sessions.value).sort((a: any, b: any) => b.lastUpdated - a.lastUpdated)
+        return Object.values(sessions.value).sort((a, b) => b.lastUpdated - a.lastUpdated)
     })
 
     // --- ACTIONS ---
 
-    const checkServerStatus = async () => {
+    const checkServerStatus = async (): Promise<void> => {
         if (serverStatus.value === 'online') return
         serverStatus.value = 'checking'
         try {
@@ -130,20 +106,20 @@ export const useAnswerLine = () => {
         }
     }
 
-    const startNewSession = () => {
+    const startNewSession = (): void => {
         activeSessionId.value = null
         tempMessages.value = []
         logger.info(`Started new session draft in scope: ${currentScope.value}`)
     }
 
-    const loadSession = (id: string) => {
+    const loadSession = (id: string): void => {
         if (sessions.value[id]) {
             activeSessionId.value = id
             tempMessages.value = []
         }
     }
 
-    const deleteSession = (id: string) => {
+    const deleteSession = (id: string): void => {
         // Need to modify the scoped storage directly
         const scopedSessions = getScopedState(currentScope.value).sessions
         const newSessions = {...scopedSessions.value}
@@ -157,7 +133,7 @@ export const useAnswerLine = () => {
         }
     }
 
-    const sendMessage = async (text: string) => {
+    const sendMessage = async (text: string): Promise<void> => {
         if (!text.trim()) return
 
         // Optimistic Update
@@ -170,8 +146,9 @@ export const useAnswerLine = () => {
         if (activeSessionId.value) {
             // Mutate the specific session in the scoped storage
             const scopedSessions = getScopedState(currentScope.value).sessions
-            if (scopedSessions.value[activeSessionId.value]) {
-                scopedSessions.value[activeSessionId.value].messages.push(newMessage)
+            const currentSession = scopedSessions.value[activeSessionId.value]
+            if (currentSession?.messages) {
+                currentSession.messages.push(newMessage)
             }
         } else {
             tempMessages.value.push(newMessage)
@@ -231,9 +208,10 @@ export const useAnswerLine = () => {
                 timestamp: Date.now()
             }
 
-            if (state.activeSessionId.value && state.sessions.value[state.activeSessionId.value]) {
-                state.sessions.value[state.activeSessionId.value].messages.push(botMsg)
-                state.sessions.value[state.activeSessionId.value].lastUpdated = Date.now()
+            const currentActiveSession = state.sessions.value[state.activeSessionId.value ?? '']
+            if (state.activeSessionId.value && currentActiveSession?.messages) {
+                currentActiveSession.messages.push(botMsg)
+                currentActiveSession.lastUpdated = Date.now()
             }
 
         } catch (e: any) {
@@ -247,7 +225,10 @@ export const useAnswerLine = () => {
 
             if (activeSessionId.value) {
                 const state = getScopedState(currentScope.value)
-                state.sessions.value[activeSessionId.value].messages.push(errorMsg)
+                const currentSession = state.sessions.value[activeSessionId.value]
+                if (currentSession?.messages) {
+                    currentSession.messages.push(errorMsg)
+                }
             } else {
                 tempMessages.value.push(errorMsg)
             }

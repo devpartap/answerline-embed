@@ -53,7 +53,7 @@ const handleKeydown = (e: KeyboardEvent) => {
         :placeholder="isOffline ? 'Connecting...' : 'Ask a question...'"
         :disabled="isLoading || isOffline"
         rows="1"
-        class="flex-1 text-sm bg-transparent outline-none px-3 py-2 rounded-lg transition-all duration-300 ease-in-out focus:bg-black/5 placeholder:opacity-40 resize-none overflow-y-auto"
+        class="flex-1 text-sm bg-transparent outline-none px-3 py-2 rounded-lg transition-all duration-300 ease-in-out focus:bg-black/5 placeholder:opacity-40 resize-none overflow-y-auto outline-none focus:outline-none focus:ring-0 focus:border-transparent "
         :style="{ color: 'var(--color-text)', minHeight: '40px', maxHeight: '200px' }"
     />
 
@@ -77,5 +77,6 @@ const handleKeydown = (e: KeyboardEvent) => {
 </template>
 
 <style>
+@import '../assets/css/style.css';
 @unocss-placeholder
 </style>

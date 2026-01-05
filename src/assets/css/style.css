@@ -1,7 +1,9 @@
 :host {
-    --color-primary: #ffb302;
-    --color-secondary: #000000;
-    --color-surface: #18181b;
-    --color-background: #09090b;
+    --color-primary: #66BB6A;
+
+    --color-surface: #0B132B;
+    --color-background: #0B132B;
+
     --color-text: #ffffff;
+    --color-text-dark: #000000;
 }
