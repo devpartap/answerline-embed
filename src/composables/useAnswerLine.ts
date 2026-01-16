@@ -2,7 +2,14 @@ import {ref, computed,} from 'vue'
 import {useStorage} from '@vueuse/core'
 
 
-import type {Message, Session, ChatResponse, ScopeState, UseAnswerLineReturn} from '../types/embed.types.ts';
+import type {
+    Message,
+    Session,
+    ChatResponse,
+    ScopeState,
+    UseAnswerLineReturn,
+    WidgetConfig
+} from '../types/embed.types.ts';
 
 // --- CONFIG ---
 const API_BASE_URL = process.env.NODE_ENV == 'production' ? import.meta.env.VITE_SERVER_URL : 'http://127.0.0.1:8000'
@@ -259,6 +266,12 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
     }
 
 
+    const getWidgetInfo = async (tokenId: string): Promise<WidgetConfig | null> => {
+        return null
+    }
+
+
+
     return {
         userId,
         activeSessionId,
@@ -266,6 +279,7 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
         sessionList,
         isLoading,
         serverStatus,
+        getWidgetInfo,
         currentScope, // Exposed for debugging if needed
         checkServerStatus,
         sendMessage,

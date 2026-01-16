@@ -31,12 +31,23 @@ export interface ScopeState {
     activeSessionId: Ref<string | null>
 }
 
+export interface WidgetConfig {
+    ui:{
+        appName:string,
+        avatars?:string[],
+        titleText?:string,
+        titleTextEmo?:string,
+        displayQuestions?:{label:string,message:string}[],
+    }
+}
+
 // Return type for the composable
 export interface UseAnswerLineReturn {
     userId: ComputedRef<string | null>
     activeSessionId: ComputedRef<string | null>
     currentMessages: ComputedRef<Message[]>
     sessionList: ComputedRef<Session[]>
+    getWidgetInfo: (idToken: string) => Promise<WidgetConfig | null>
     isLoading: Ref<boolean>
     serverStatus: Ref<'online' | 'offline' | 'checking'>
     currentScope: ComputedRef<string>
