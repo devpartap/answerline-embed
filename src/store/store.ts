@@ -1,5 +1,5 @@
 import { reactive } from 'vue';
 
-export let widget_config = reactive<{
+export const widget_config = reactive<{
     tokenId?: string
 }>({})

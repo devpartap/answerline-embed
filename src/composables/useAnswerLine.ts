@@ -17,8 +17,8 @@ const API_BASE_URL = process.env.NODE_ENV == 'production' ? import.meta.env.VITE
 // --- LOGGER ---
 const TAG = '[AnswerLine]'
 const logger = {
-    info: (msg: string, data?: any) => console.log(`%c${TAG} ℹ️ ${msg}`, 'color: #3b82f6', data || ''),
-    error: (msg: string, err?: any) => console.error(`%c${TAG} ❌ ${msg}`, 'color: #ef4444', err || '')
+    info: (msg: string, data?: never) => console.log(`%c${TAG} ℹ️ ${msg}`, 'color: #3b82f6', data || ''),
+    error: (msg: string, err?: never) => console.error(`%c${TAG} ❌ ${msg}`, 'color: #ef4444', err || '')
 }
 
 // --- SCOPE MANAGEMENT ---
@@ -109,6 +109,7 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
             const res = await fetch(`${API_BASE_URL}/`, {signal: controller.signal})
             serverStatus.value = res.ok ? 'online' : 'offline'
         } catch (e) {
+            console.error('Failed to check server status', e)
             serverStatus.value = 'offline'
         }
     }
@@ -241,8 +242,8 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
                 currentActiveSession.lastUpdated = Date.now()
             }
 
-        } catch (e: any) {
-            logger.error('Send failed', e)
+        } catch (e: unknown) {
+            logger.error('Send failed', e as never)
 
             const errorMsg: Message = {
                 role: 'assistant',
@@ -267,6 +268,7 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
 
 
     const getWidgetInfo = async (tokenId: string): Promise<WidgetConfig | null> => {
+       console.log(tokenId)
         return null
     }
 

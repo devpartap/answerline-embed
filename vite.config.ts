@@ -4,6 +4,7 @@ import { resolve } from 'path'
 import packageJson from './package.json' // Import version
 
 import UnoCSS from 'unocss/vite'
+import checker from 'vite-plugin-checker'
 
 export default defineConfig({
       plugins: [
@@ -11,6 +12,13 @@ export default defineConfig({
           mode: 'shadow-dom',
         }),
         vue(),
+          checker({
+              vueTsc: true,
+              eslint: {
+                  useFlatConfig: true,
+                  lintCommand: 'eslint "./src/**/*.{js,ts,vue}"',
+              },
+          }),
       ],
       build: {
         lib: {
