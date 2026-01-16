@@ -1,5 +1,5 @@
+
 <script setup lang="ts">
-// components/Shared/AnswerLine/WindowSidebar.vue
 defineProps<{
   viewMode: 'chat' | 'history'
   isMaximized: boolean
@@ -13,87 +13,75 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 py-4">
-    <!-- Floating Action Dock -->
+  <div class="flex flex-col gap-3 py-6 transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]">
     <div
-        class="flex flex-col gap-1 p-1.5 rounded-[32px] backdrop-blur-md shadow-lg border border-3 transition-all duration-300"
+        class="flex flex-col gap-2 p-1.5 rounded-full backdrop-blur-xl shadow-2xl border transition-all duration-300"
         :style="{
-          backgroundColor: 'var(--color-background)',
-          borderColor: 'var(--color-primary)',
-          color: 'var(--color-text)'
-    }"
+          backgroundColor: 'color-mix(in srgb, var(--color-surface) 80%, transparent)',
+          borderColor: 'rgba(255,255,255,0.08)',
+          boxShadow: '0 4px 30px rgba(0, 0, 0, 0.1)'
+        }"
     >
-      <!-- New Chat -->
       <button
           @click="emit('newChat')"
-          class="p-2.5 rounded-full transition-all duration-200 hover:bg-black/5 active:scale-95 group relative"
+          class="w-10 h-10 flex items-center justify-center rounded-full transition-all duration-300 hover:scale-110 active:scale-90 group relative"
+          :style="{ backgroundColor: 'rgba(255,255,255,0.05)' }"
           title="Start New Chat"
       >
-
-<!--        <span class="i-line-md:plus h-[38px] w-[38px] color-[var(&#45;&#45;color-text)]"></span>-->
-
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             class="transition-colors group-hover:text-[var(--color-primary)]"
              :style="{ color: 'var(--color-text)' }">
           <line x1="12" y1="5" x2="12" y2="19"></line>
           <line x1="5" y1="12" x2="19" y2="12"></line>
         </svg>
-
-
-        <!-- Tooltip -->
-
       </button>
 
-      <!-- History Toggle -->
       <button
           @click="emit('toggleView')"
-          class="p-2.5 rounded-full transition-all duration-200 hover:bg-black/5 active:scale-95 group relative"
-          :class="viewMode === 'history' ? 'bg-black/5' : ''"
+          class="w-10 h-10 flex items-center justify-center rounded-full transition-all duration-300 hover:scale-110 active:scale-90 group"
+          :class="viewMode === 'history' ? 'bg-[var(--color-primary)] text-[var(--color-surface)]' : 'bg-transparent'"
           :title="viewMode === 'chat' ? 'View History' : 'Back to Chat'"
       >
-        <svg v-if="viewMode === 'chat'" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+        <svg v-if="viewMode === 'chat'" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-             :style="{ color: 'color-[var(--color-text)]' }">
-          <line x1="8" y1="6" x2="21" y2="6"></line>
-          <line x1="8" y1="12" x2="21" y2="12"></line>
-          <line x1="8" y1="18" x2="21" y2="18"></line>
-          <line x1="3" y1="6" x2="3.01" y2="6"></line>
-          <line x1="3" y1="12" x2="3.01" y2="12"></line>
-          <line x1="3" y1="18" x2="3.01" y2="18"></line>
-        </svg>
-        <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-             :style="{ color: 'var(--color-primary)' }">
-          <polyline points="15 18 9 12 15 6"></polyline>
+             class="opacity-70 group-hover:opacity-100 transition-opacity"
+             :style="{ color: 'var(--color-text)' }">
+          <path d="M3 3v5h5"/>
+          <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/>
+          <path d="M12 7v5l4 2"/>
         </svg>
 
+        <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             :style="{ color: 'var(--color-surface)' }">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
       </button>
 
-      <!-- Maximize Toggle -->
+      <div class="h-px w-full bg-white/10 my-0.5"></div>
+
       <button
           @click="emit('toggleMaximize')"
-          class="p-2.5 rounded-full transition-all duration-200 hover:bg-black/5 active:scale-95 group relative"
+          class="w-10 h-10 flex items-center justify-center rounded-full transition-all duration-300 hover:bg-white/5 active:scale-90 opacity-60 hover:opacity-100"
           :title="isMaximized ? 'Minimize' : 'Maximize'"
       >
-        <svg v-if="!isMaximized" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+        <svg v-if="!isMaximized" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-             :style="{ color: 'color-[var(--color-text)]' }">
-          <polyline points="15 3 21 3 21 9"></polyline>
-          <polyline points="9 21 3 21 3 15"></polyline>
-          <line x1="21" y1="3" x2="14" y2="10"></line>
-          <line x1="3" y1="21" x2="10" y2="14"></line>
+             :style="{ color: 'var(--color-text)' }">
+          <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
         </svg>
-        <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        <svg v-else xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-             :style="{ color: 'var(--color-primary)' }">
-          <polyline points="4 14 10 14 10 20"></polyline>
-          <polyline points="20 10 14 10 14 4"></polyline>
-          <line x1="14" y1="10" x2="21" y2="3"></line>
-          <line x1="3" y1="21" x2="10" y2="14"></line>
+             :style="{ color: 'var(--color-text)' }">
+          <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/>
         </svg>
-
-
       </button>
     </div>
   </div>
 </template>
+
+<style >
+@import '../assets/css/style.css';
+@unocss-placeholder
+</style>

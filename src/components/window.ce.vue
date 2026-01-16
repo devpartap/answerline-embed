@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// components/Shared/AnswerLine/Window.vue
 import { ref, watch, nextTick } from 'vue'
 import { useAnswerLine } from "../composables/useAnswerLine.ts"
 import Toolbar from "./toolbar.vue"
@@ -16,42 +15,31 @@ const {
   sendMessage,
   startNewSession,
   loadSession,
-  // activeSessionId
 } = useAnswerLine()
 
-// 'chat' or 'history'
 const viewMode = ref<'chat' | 'history'>('chat')
 const chatBodyRef = ref<HTMLElement | null>(null)
 const isMaximized = ref(false)
 
 const starterOptions = [
   { label: 'Know about our services', message: 'What are your services?' },
-  { label: 'Who are our biggest customers', message: 'Who are your biggest customers?' },
-  { label: 'Can you help me with my problem', message: 'Can you help me with my problem?' },
-  { label: 'What are the top brands we have worked with', message: 'What are the top brands you have worked with?' },
+  { label: 'Success Stories', message: 'Who are your biggest customers?' },
+  { label: 'Troubleshooting', message: 'Can you help me with my problem?' },
+  { label: 'Top Brands', message: 'What are the top brands you have worked with?' },
 ]
 
-// Computed title (still useful for internal logic if needed)
-// const headerTitle = computed(() => {
-//   if (viewMode.value === 'history') return 'History'
-//   return activeSessionId.value ? 'Chat' : 'New Chat'
-// })
-
-// Helper to check if this is the latest assistant message
 const isLatestAssistantMessage = (index: number) => {
   if (currentMessages.value[index]!.role !== 'assistant') return false
-  // Find if there's any assistant message after this one
   for (let i = index + 1; i < currentMessages.value.length; i++) {
     if (currentMessages.value[i]!.role === 'assistant') return false
   }
   return true
 }
 
-// Auto-scroll logic
 const scrollToBottom = async () => {
   await nextTick()
   if (chatBodyRef.value) {
-    chatBodyRef.value.scrollTop = chatBodyRef.value.scrollHeight
+    chatBodyRef.value.scrollTo({ top: chatBodyRef.value.scrollHeight, behavior: 'smooth' })
   }
 }
 
@@ -59,7 +47,6 @@ watch([currentMessages, isLoading, viewMode], () => {
   if (viewMode.value === 'chat') scrollToBottom()
 }, { deep: true })
 
-// Actions
 const handleNewChat = () => {
   startNewSession()
   viewMode.value = 'chat'
@@ -81,235 +68,235 @@ const toggleMaximize = () => {
 const handleNextQuestionClick = (question: string) => {
   sendMessage(question)
 }
-
 </script>
 
 <template>
-  <!-- Wrapper: Flex container to hold Sidebar + Main Window side-by-side -->
   <div
       v-if="isOpen"
-      class="flex items-start gap-3 font-sans transition-all duration-500 ease-out animate-scale-in  shadow-2xl shadow-black"
-      :class="isMaximized ? 'h-[85vh] max-h-[1000px] w-auto aspect-[0.7]' : 'h-[650px] max-h-[60vh] w-auto aspect-[0.65]'"
+      class="flex items-start gap-4 font-sans antialiased transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
+      :class="isMaximized
+        ? 'h-[85vh] max-h-[1000px] w-[90vw] max-w-[1200px]'
+        : 'h-[650px] max-h-[80vh] w-[450px]'"
   >
 
-    <!-- LEFT SIDEBAR (Floating Buttons) -->
     <Toolbar
         :view-mode="viewMode"
         :is-maximized="isMaximized"
         @toggle-view="toggleView"
         @toggle-maximize="toggleMaximize"
         @new-chat="handleNewChat"
-        class="sticky top-0 z-50"
+        class="sticky z-50  shrink-0 "
     />
 
-    <!-- RIGHT MAIN WINDOW -->
     <div
-        class="flex-1 h-full flex flex-col overflow-hidden rounded-[32px] shadow-2xl ring-1 border-3 border-[var(--color-primary)]"
+        class="group/window relative flex-1 h-full flex flex-col overflow-hidden rounded-[32px] ring-1 transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
         :style="{
-        backgroundColor: 'var(--color-background)',
-        borderColor: ' var(--color-primary) ',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
-      }"
+          backgroundColor: 'var(--color-surface)',
+          borderColor: 'rgba(255,255,255,0.08)',
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
+        }"
     >
-      <!-- Tiny Status Bar (Minimal Header replacement just for Status) -->
+
       <div
-          class="absolute top-5 right-6 z-30 flex items-center gap-2 pointer-events-none mix-blend-difference"
-          style="color: var(--color-text-dark);"
-      >
-        <span class="text-[10px] font-bold tracking-wider opacity-40 uppercase">
-          {{ serverStatus === 'online' ? 'Online' : 'Offline' }}
-        </span>
-        <span
-            class="block w-1.5 h-1.5 rounded-full shadow-sm"
-            :class="{
-              'bg-emerald-500': serverStatus === 'online',
-              'bg-red-500': serverStatus === 'offline',
-              'bg-amber-400': serverStatus === 'checking'
-          }"
-        ></span>
+          class="absolute -top-[20%] -right-[20%] w-[60%] h-[60%] blur-[100px] rounded-full pointer-events-none opacity-20"
+          :style="{ background: 'radial-gradient(circle, var(--color-primary) 0%, transparent 70%)' }"
+      ></div>
+
+      <div class="absolute top-0 left-0 right-0 z-30 px-6 py-5 flex items-center justify-between pointer-events-none">
+        <div class="text-[10px] font-bold tracking-widest opacity-30 uppercase" :style="{ color: 'var(--color-text)' }">
+          AI Assistant
+        </div>
+        <div
+            class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/20 backdrop-blur-sm border border-white/5"
+        >
+          <span
+              class="w-1.5 h-1.5 rounded-full shadow-[0_0_8px_currentColor]"
+              :class="{
+              'bg-emerald-400 text-emerald-400': serverStatus === 'online',
+              'bg-rose-500 text-rose-500': serverStatus === 'offline',
+              'bg-amber-400 text-amber-400': serverStatus === 'checking'
+            }"
+          ></span>
+          <span class="text-[10px] font-semibold tracking-wide" :style="{ color: 'var(--color-text)' }">
+            {{ serverStatus === 'online' ? 'Online' : 'Offline' }}
+          </span>
+        </div>
       </div>
 
-      <!-- MAIN CONTENT AREA -->
-      <div
-          class="flex-1 overflow-hidden flex flex-col relative"
-          :style="{ backgroundColor: 'var(--color-background)' }"
-      >
+      <div class="flex-1 overflow-hidden flex flex-col relative z-10">
+
         <history
             v-if="viewMode === 'history'"
             @select="handleSelectSession"
-            class="animate-slide-in h-full pt-10"
+            class="animate-fade-in h-full pt-16"
         />
 
         <template v-else>
-          <!-- Chat Area -->
           <div
               ref="chatBodyRef"
-              class="flex-1 overflow-y-auto px-6 pt-12 flex flex-col gap-6 scroll-smooth custom-scrollbar relative z-0"
-              style="padding-bottom: 110px;"
+              class="flex-1 overflow-y-auto px-6 flex flex-col gap-6 custom-scrollbar scroll-smooth"
+              style="padding-top: 80px; padding-bottom: 120px;"
           >
-            <!-- Welcome Screen -->
-            <div
-                v-if="currentMessages.length === 0"
-                class="flex flex-col justify-center h-full pb-10"
-            >
-              <!-- Facepile -->
-              <div class="flex -space-x-4 mb-8 justify-center opacity-90 animate-fade-in-up" style="animation-delay: 0ms">
-                <img class="w-14 h-14 rounded-full border-4 object-cover shadow-sm z-30"
-                     :style="{ borderColor: 'var(--color-background)' }"
-                     src="https://i.pravatar.cc/150?img=68" alt="Agent 1">
-                <img class="w-14 h-14 rounded-full border-4 object-cover shadow-sm z-20"
-                     :style="{ borderColor: 'var(--color-background)' }"
-                     src="https://i.pravatar.cc/150?img=44" alt="Agent 2">
-                <img class="w-14 h-14 rounded-full border-4 object-cover shadow-sm z-10"
-                     :style="{ borderColor: 'var(--color-background)' }"
-                     src="https://i.pravatar.cc/150?img=32" alt="Agent 3">
-              </div>
+            <div v-if="currentMessages.length === 0" class="flex flex-col justify-end min-h-full pb-4">
+              <div class="mb-auto mt-10 opacity-0 animate-fade-in-up" style="animation-delay: 100ms">
+                <div class="flex -space-x-3 mb-6">
+                  <div
+                      v-for="i in 3"
+                      :key="i"
+                      class="w-10 h-10 rounded-full border-2  bg-white/10 overflow-hidden relative"
 
-              <div class="text-center space-y-2 mb-10 animate-fade-in-up" style="animation-delay: 100ms">
-                <h2 class="text-2xl font-bold tracking-tight" :style="{ color: 'var(--color-text)' }">
-                  Hello <span class="animate-wave inline-block origin-[70%_70%]">👋</span>
-                </h2>
-                <p class="text-sm opacity-60 max-w-[240px] mx-auto leading-relaxed" :style="{ color: 'var(--color-text)' }">
-                  How can we help you today?
+                  >
+                    <img
+                        :src="`https://i.pravatar.cc/100?img=${20 + i}`"
+                        class="w-full h-full object-cover opacity-80 mix-blend-luminosity hover:mix-blend-normal transition-all"
+                    />
+
+                    <!-- Online indicator -->
+<!--                    <span-->
+<!--                        class="absolute  bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2"-->
+<!--                        style="border-color: var(&#45;&#45;color-surface); background: forestgreen;"-->
+<!--                    ></span>-->
+                  </div>
+                </div>
+
+
+                <h1 class="text-4xl font-light tracking-tight mb-2" :style="{ color: 'var(--color-text)' }">
+                  Hello there <span class="animate-wave inline-block origin-[70%_70%]">👋</span>
+                </h1>
+                <p class="text-sm opacity-60 leading-relaxed max-w-xs" :style="{ color: 'var(--color-text)' }">
+                  I'm your AI concierge. Choose a topic below or type anything to get started.
                 </p>
               </div>
 
-              <!-- Starter Cards -->
-              <div class="grid gap-2.5 max-w-[280px] mx-auto w-full">
+              <div class="grid grid-cols-1 gap-2 w-full mt-8">
                 <button
                     v-for="(option, index) in starterOptions"
                     :key="index"
                     @click="sendMessage(option.message)"
-                    class="group text-left px-4 py-3.5 rounded-2xl border transition-all duration-300 animate-fade-in-up hover:shadow-md hover:-translate-y-0.5"
+                    class="group relative text-left p-4 rounded-2xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-lg overflow-hidden"
                     :style="{
-                      animationDelay: `${200 + (index * 75)}ms`,
-                      backgroundColor: 'var(--color-surface)',
-                      borderColor: ' var(--color-text)',
-                      color: 'var(--color-text)'
+                      animation: 'fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                      animationDelay: `${200 + (index * 50)}ms`,
+                      backgroundColor: 'rgba(255,255,255,0.03)',
+                      borderColor: 'rgba(255,255,255,0.08)',
+                      opacity: 0
                     }"
                 >
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium">{{ option.label }}</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-30 group-hover:opacity-100 group-hover:translate-x-1 transition-all">
-                      <polyline points="9 18 15 12 9 6"></polyline>
+                  <div class="absolute inset-0 bg-gradient-to-r from-[var(--color-primary)] to-transparent opacity-0 group-hover:opacity-5 transition-opacity duration-500"></div>
+                  <div class="flex items-center justify-between relative z-10">
+                    <span class="text-sm font-medium" :style="{ color: 'var(--color-text)' }">{{ option.label }}</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         class="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
+                         :style="{ color: 'var(--color-primary)' }">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
                   </div>
                 </button>
               </div>
             </div>
 
-            <!-- Message Stream -->
-            <TransitionGroup name="msg" tag="div" class="flex flex-col gap-4">
+            <TransitionGroup name="msg" tag="div" class="flex flex-col gap-6">
               <div
                   v-for="(msg, index) in currentMessages"
                   :key="msg.role + index"
-                  class="flex flex-col gap-2.5"
-                  :class="msg.role === 'user' ? 'items-end' : 'items-start'"
+                  class="flex flex-col gap-2 max-w-[90%]"
+                  :class="msg.role === 'user' ? 'self-end items-end' : 'self-start items-start'"
               >
-                <!-- Message Bubble -->
                 <div
-                    class="max-w-[85%] px-4 py-3 text-[13.5px] leading-relaxed shadow-sm relative group"
+                    class="px-5 py-3.5 text-[14px] leading-relaxed relative backdrop-blur-sm border"
                     :class="[
-                      msg.role === 'user' ? 'rounded-[22px] rounded-tr-[4px]' : 'rounded-[22px] rounded-tl-[4px]',
-                      msg.isError ? 'ring-1 ring-red-400/50 bg-red-50 text-red-600' : ''
+                      msg.role === 'user' ? 'rounded-[26px] rounded-br-[4px]' : 'rounded-[26px] rounded-bl-[4px]',
+                      msg.isError ? 'bg-red-500/10 border-red-500/50 text-red-100' : ''
                     ]"
                     :style="msg.role === 'user' && !msg.isError
                       ? {
                           backgroundColor: 'var(--color-primary)',
-                          color: 'var(--color-surface)',
-                          boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                          color: 'var(--color-surface)', /* Dark text on Green bg for contrast */
+                          borderColor: 'transparent',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
                         }
                       : !msg.isError
                           ? {
-                              backgroundColor: '#f1f1f1',
-                              color: 'var(--color-text-dark)',
-                              boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                              backgroundColor: 'rgba(255,255,255,0.05)',
+                              color: 'var(--color-text)',
+                              borderColor: 'rgba(255,255,255,0.05)'
                             }
                           : {}"
                 >
                   <div
                       v-if="msg.role === 'assistant'"
-                      class="prose prose-sm max-w-none prose-p:my-1 prose-headings:my-2 prose-ul:my-1 prose-li:my-0"
-                      style="color: var(--color-text-dark)"
+                      class="prose prose-sm prose-invert max-w-none prose-p:leading-relaxed"
                       v-html="msg.content"
                   ></div>
-                  <div v-else>
+                  <div v-else class="font-medium">
                     {{ msg.content }}
                   </div>
                 </div>
 
-                <!-- Next Questions (Only for latest assistant message) -->
-                <TransitionGroup
-                    v-if="msg.role === 'assistant' && isLatestAssistantMessage(index) && msg.next_questions && msg.next_questions.length > 0 && !isLoading"
-                    name="next-question"
-                    tag="div"
-                    class="flex flex-col gap-2 max-w-[85%]"
+                <div
+                    v-if="msg.role === 'assistant' && isLatestAssistantMessage(index) && msg.next_questions?.length && !isLoading"
+                    class="flex flex-wrap gap-2 mt-1"
                 >
                   <button
-                      v-for="(question, qIndex) in msg.next_questions"
+                      v-for="(question, index) in msg.next_questions"
                       :key="question"
                       @click="handleNextQuestionClick(question)"
-                      class="group text-left px-4 py-2.5 rounded-full border text-xs font-medium transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 animate-next-question"
+                      class="px-4 py-2 rounded-full border text-xs font-medium transition-all duration-300 hover:bg-[var(--color-primary)] hover:border-[var(--color-primary)] hover:text-[var(--color-surface)] animate-fade-in-up"
                       :style="{
-                        animationDelay: `${400 + (qIndex * 100)}ms`,
-                        backgroundColor: 'color-mix(in srgb, var(--color-surface) 60%, transparent)',
-                        borderColor: 'color-mix(in srgb, var(--color-text) 15%, transparent)',
-                        color: 'var(--color-text)',
-                        backdropFilter: 'blur(8px)'
+                        animationDelay: `${index * 100}ms`,
+                        borderColor: 'rgba(255,255,255,0.15)',
+                        color: 'var(--color-text)'
                       }"
                   >
-                    <div class="flex items-center gap-2">
-
-                      <span class="line-clamp-2">{{ question }}</span>
-                    </div>
+                    {{ question }}
                   </button>
-                </TransitionGroup>
+                </div>
               </div>
             </TransitionGroup>
 
-
-            <!-- Loading Indicator -->
-            <div v-if="isLoading"
-                 class="self-start max-w-[60px] rounded-[22px] rounded-tl-[4px] px-4 py-3.5 shadow-sm border animate-pulse-slow"
-                 :style="{
-                   backgroundColor: 'var(--color-text)',
-                   borderColor: 'color-mix(in srgb, var(--color-text) 5%, transparent)'
+            <div v-if="isLoading" class="self-start">
+              <div
+                  class="px-4 py-3 rounded-[26px] rounded-bl-sm border flex items-center gap-1.5"
+                  :style="{
+                    backgroundColor: 'rgba(255,255,255,0.03)',
+                    borderColor: 'rgba(255,255,255,0.05)'
                  }"
-            >
-              <div class="flex gap-1.5 items-center justify-center h-full">
-                <span class="w-1.5 h-1.5 rounded-full animate-bounce [animation-delay:-0.3s]" :style="{ backgroundColor: 'color-mix(in srgb, var(--color-text-dark) 40%, transparent)' }"></span>
-                <span class="w-1.5 h-1.5 rounded-full animate-bounce [animation-delay:-0.15s]" :style="{ backgroundColor: 'color-mix(in srgb, var(--color-text-dark) 40%, transparent)' }"></span>
-                <span class="w-1.5 h-1.5 rounded-full animate-bounce" :style="{ backgroundColor: 'color-mix(in srgb, var(--color-text-dark) 40%, transparent)' }"></span>
+              >
+                <div class="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce [animation-delay:-0.3s]"></div>
+                <div class="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce [animation-delay:-0.15s]"></div>
+                <div class="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce"></div>
               </div>
             </div>
+
           </div>
 
-          <!-- Floating Metal Dock Input -->
           <div class="absolute bottom-6 left-6 right-6 z-20">
             <div
-                class="input-dock relative rounded-[26px] overflow-hidden transition-all duration-300"
-                :class="serverStatus === 'offline' ? 'opacity-80 grayscale' : ''"
+                class="relative rounded-[24px] overflow-hidden transition-all duration-300 focus-within:ring-1 focus-within:ring-[var(--color-primary)]/50 focus-within:shadow-[0_0_30px_-5px_var(--color-primary)]"
+                :class="serverStatus === 'offline' ? 'opacity-50 pointer-events-none' : ''"
+                :style="{
+                  background: 'rgba(11, 19, 43, 0.7)', /* Dark semi-transparent */
+                  backdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(255,255,255,0.1)',
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.3)'
+                }"
             >
               <ChatInput
                   :is-loading="isLoading"
                   :is-offline="serverStatus === 'offline'"
                   @send="sendMessage"
-                  class="w-full"
+                  class="w-full text-[var(--color-text)] placeholder:text-white/20"
               />
+            </div>
+
+            <div class="text-center mt-3">
+              <p class="text-[10px] font-medium tracking-widest opacity-20 uppercase" :style="{ color: 'var(--color-text)' }">
+                Powered by AnswerLine
+              </p>
             </div>
           </div>
         </template>
-      </div>
-
-      <!-- Footer -->
-      <div class="py-2.5 text-center border-t relative z-20 backdrop-blur-sm"
-           :style="{
-             backgroundColor: 'color-mix(in srgb, var(--color-background) 95%, transparent)',
-             borderColor: 'color-mix(in srgb, var(--color-text-dark) 4%, transparent)'
-           }">
-        <p class="text-[9px] font-bold tracking-widest opacity-30 uppercase hover:opacity-100 transition-opacity cursor-default" :style="{ color: 'var(--color-text)' }">
-          Powered by AnswerLine
-        </p>
       </div>
     </div>
   </div>
@@ -319,79 +306,26 @@ const handleNextQuestionClick = (question: string) => {
 @import '../assets/css/style.css';
 @unocss-placeholder
 
-  /* Re-using existing animations & styles */
-.input-dock {
-  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid color-mix(in srgb, var(--color-text) 40%, transparent);
-  box-shadow:
-      0 10px 40px -10px rgba(0,0,0,0.15),
-      0 0 0 1px color-mix(in srgb, var(--color-text-dark) 3%, transparent),
-      inset 0 1px 0 color-mix(in srgb, var(--color-text) 20%, transparent);
-  transform: translateZ(0);
-}
-
-.input-dock:focus-within {
-  background: color-mix(in srgb, var(--color-surface) 95%, transparent);
-  box-shadow:
-      0 20px 50px -12px rgba(0,0,0,0.2),
-      0 0 0 1px color-mix(in srgb, var(--color-primary) 30%, transparent),
-      inset 0 1px 0 color-mix(in srgb, var(--color-text) 40%, transparent);
-  transform: translateY(-2px);
-}
-
-.custom-scrollbar::-webkit-scrollbar { width: 5px; }
+/* Custom Scrollbar - Minimalist */
+.custom-scrollbar::-webkit-scrollbar { width: 4px; }
 .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.custom-scrollbar::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-text) 10%, transparent); border-radius: 10px; }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--color-text) 20%, transparent); }
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
 
+/* Message Animations */
 .msg-enter-active { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-.msg-leave-active { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); position: absolute; }
+.msg-leave-active { transition: all 0.3s ease-in; position: absolute; }
 .msg-enter-from { opacity: 0; transform: translateY(20px) scale(0.95); }
 .msg-leave-to { opacity: 0; transform: scale(0.9); }
 
-/* Next Question Animations */
-.next-question-enter-active {
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.next-question-leave-active {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.6, 1);
-}
-.next-question-enter-from {
-  opacity: 0;
-  transform: translateY(10px) scale(0.95);
-}
-.next-question-leave-to {
-  opacity: 0;
-  transform: translateX(-10px) scale(0.95);
-}
-
-@keyframes nextQuestionFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-next-question {
-  opacity: 0;
-  animation: nextQuestionFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes scaleIn { from { opacity: 0; transform: scale(0.96) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-.animate-scale-in { animation: scaleIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-
-@keyframes slideIn { from { opacity: 0; transform: translateX(-15px); } to { opacity: 1; transform: translateX(0); } }
-.animate-slide-in { animation: slideIn 0.3s ease-out forwards; }
-
+/* Generic Fade Up */
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .animate-fade-in-up { opacity: 0; animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
+/* Hand Wave */
 @keyframes wave { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(15deg); } 75% { transform: rotate(-10deg); } }
 .animate-wave { animation: wave 1.5s ease-in-out infinite; display: inline-block; }
 </style>
