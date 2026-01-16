@@ -1,10 +1,15 @@
-// src/widget.ts
 import { defineCustomElement } from 'vue'
-import App from './App.ce.vue' // Note the .ce.vue extension
+import App from './App.ce.vue'
+import {  widget_config } from './store/store.ts'
 
-// Convert the Vue component into a Web Component
+const scriptTag = document.getElementById('answerline-ai');
+const tokenId = scriptTag?.dataset.tokenId;
+
+if (tokenId) {
+    widget_config.tokenId = tokenId;
+} else {
+    console.warn("AnswerLine Widget: No token_id found on script tag.");
+}
+
 const MyWidget = defineCustomElement(App)
-
-// Register it with the browser
-// This allows users to just use <my-widget-saas> in their HTML
 customElements.define('answerline-widget', MyWidget)

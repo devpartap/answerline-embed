@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref, watch} from 'vue'
+import { ref, watch} from 'vue'
 import {useAnswerLine} from "./composables/useAnswerLine.ts";
 
 const isOpen = ref(false)
@@ -14,10 +14,14 @@ watch(isOpen, (newVal) => {
 })
 
 import {defineAsyncComponent} from 'vue'
+import {  widget_config } from './store/store.ts'
 
 const ChatWindow = defineAsyncComponent(() =>
     import('./components/window.ce.vue')
 )
+
+console.log(widget_config.tokenId)
+
 </script>
 
 <template>
