@@ -7,7 +7,9 @@ import history from "../components/history.ce.vue"
 import ChatInput from "../components/input.ce.vue"
 
 defineProps<{ isOpen: boolean }>()
-defineEmits(['close'])
+const emit = defineEmits<{
+  (e: 'close'): void
+}>()
 
 const {
   currentMessages,
@@ -74,7 +76,7 @@ const handleNextQuestionClick = (question: string) => {
 <template>
   <div
       v-if="isOpen"
-      class="flex items-start gap-4 font-sans antialiased transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
+      class="flex items-start gap-3 font-sans antialiased transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
       :class="isMaximized
         ? 'h-[85vh] max-h-[1000px] w-[90vw] max-w-[1200px]'
         : 'h-[650px] max-h-[80vh] w-[450px]'"
@@ -86,6 +88,7 @@ const handleNextQuestionClick = (question: string) => {
         @toggle-view="toggleView"
         @toggle-maximize="toggleMaximize"
         @new-chat="handleNewChat"
+        @close="emit('close')"
         class="sticky z-50  shrink-0 "
     />
 
@@ -100,12 +103,12 @@ const handleNextQuestionClick = (question: string) => {
 
       <div
           class="absolute -top-[20%] -right-[20%] w-[60%] h-[60%] blur-[100px] rounded-full pointer-events-none opacity-20"
-          :style="{ background: 'radial-gradient(circle, var(--color-primary) 0%, transparent 70%)' }"
+          :style="(viewMode == 'chat' && currentMessages.length == 0) ? { background: 'radial-gradient(circle, var(--color-primary) 30%, transparent 70%)' } : {}"
       ></div>
 
-      <div class="absolute top-0 left-0 right-0 z-30 px-6 py-5 flex items-center justify-between pointer-events-none">
+      <div v-if="viewMode == 'chat' && currentMessages.length == 0" class="absolute top-0 left-0 right-0 z-30 px-6 py-5 flex items-center justify-between pointer-events-none">
         <div class="text-[10px] font-bold tracking-widest opacity-30 uppercase" :style="{ color: 'var(--color-text)' }">
-          AI Assistant
+          Growzy AI
         </div>
         <div
             class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/20 backdrop-blur-sm border border-white/5"
@@ -119,12 +122,13 @@ const handleNextQuestionClick = (question: string) => {
             }"
           ></span>
           <span class="text-[10px] font-semibold tracking-wide" :style="{ color: 'var(--color-text)' }">
-            {{ serverStatus === 'online' ? 'Online' : 'Offline' }}
+            {{ serverStatus === 'online' ? 'Connected' : 'Offline' }}
           </span>
         </div>
       </div>
 
       <div class="flex-1 overflow-hidden flex flex-col relative z-10">
+
 
         <history
             v-if="viewMode === 'history'"
@@ -133,11 +137,13 @@ const handleNextQuestionClick = (question: string) => {
         />
 
         <template v-else>
+
           <div
               ref="chatBodyRef"
               class="flex-1 overflow-y-auto px-6 flex flex-col gap-6 custom-scrollbar scroll-smooth"
               style="padding-top: 80px; padding-bottom: 120px;"
           >
+            <Transition name="page-fade" mode="out-in">
             <div v-if="currentMessages.length === 0" class="flex flex-col justify-end min-h-full pb-4">
               <div class="mb-auto mt-10 opacity-0 animate-fade-in-up" style="animation-delay: 100ms">
                 <div class="flex -space-x-3 mb-6">
@@ -148,7 +154,7 @@ const handleNextQuestionClick = (question: string) => {
 
                   >
                     <img
-                        :src="`https://i.pravatar.cc/100?img=${20 + i}`"
+                        :src="`https://i.pravatar.cc/100?img=${7 + i}`"
                         class="w-full h-full object-cover opacity-80 mix-blend-luminosity hover:mix-blend-normal transition-all"
                     />
 
@@ -169,7 +175,7 @@ const handleNextQuestionClick = (question: string) => {
                 </p>
               </div>
 
-              <div class="grid grid-cols-1 gap-2 w-full mt-8">
+              <div class="grid grid-cols-1 gap-2 w-full mt-8  ">
                 <button
                     v-for="(option, index) in starterOptions"
                     :key="index"
@@ -186,18 +192,13 @@ const handleNextQuestionClick = (question: string) => {
                   <div class="absolute inset-0 bg-gradient-to-r from-[var(--color-primary)] to-transparent opacity-0 group-hover:opacity-5 transition-opacity duration-500"></div>
                   <div class="flex items-center justify-between relative z-10">
                     <span class="text-sm font-medium" :style="{ color: 'var(--color-text)' }">{{ option.label }}</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                         class="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
-                         :style="{ color: 'var(--color-primary)' }">
-                      <line x1="5" y1="12" x2="19" y2="12"></line>
-                      <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
+                    <svg style="color: var(--color-primary)" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><!-- Icon from Lucide by Lucide Contributors - https://github.com/lucide-icons/lucide/blob/main/LICENSE --><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg>
                   </div>
                 </button>
               </div>
             </div>
 
-            <TransitionGroup name="msg" tag="div" class="flex flex-col gap-6">
+            <TransitionGroup v-else name="msg" tag="div" class="flex flex-col gap-6">
               <div
                   v-for="(msg, index) in currentMessages"
                   :key="msg.role + index"
@@ -237,7 +238,7 @@ const handleNextQuestionClick = (question: string) => {
 
                 <div
                     v-if="msg.role === 'assistant' && isLatestAssistantMessage(index) && msg.next_questions?.length && !isLoading"
-                    class="flex flex-wrap gap-2 mt-1"
+                    class="flex flex-wrap gap-2 mt-1 "
                 >
                   <button
                       v-for="(question, index) in msg.next_questions"
@@ -255,6 +256,7 @@ const handleNextQuestionClick = (question: string) => {
                 </div>
               </div>
             </TransitionGroup>
+            </Transition>
 
             <div v-if="isLoading" class="self-start">
               <div
