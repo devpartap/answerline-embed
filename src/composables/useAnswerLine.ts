@@ -5,7 +5,7 @@ import {useStorage} from '@vueuse/core'
 import type {Message, Session, ChatResponse, ScopeState, UseAnswerLineReturn} from '../types/embed.types.ts';
 
 // --- CONFIG ---
-const API_BASE_URL = import.meta.env.VITE_SERVER_URL
+const API_BASE_URL = process.env.NODE_ENV == 'production' ? import.meta.env.VITE_SERVER_URL : 'http://127.0.0.1:8000'
 
 // --- LOGGER ---
 const TAG = '[AnswerLine]'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // components/Shared/AnswerLine/Window.vue
-import { ref, watch, nextTick, computed } from 'vue'
+import { ref, watch, nextTick } from 'vue'
 import { useAnswerLine } from "../composables/useAnswerLine.ts"
 import Toolbar from "./toolbar.vue"
 import history from "../components/history.ce.vue"
@@ -16,7 +16,7 @@ const {
   sendMessage,
   startNewSession,
   loadSession,
-  activeSessionId
+  // activeSessionId
 } = useAnswerLine()
 
 // 'chat' or 'history'
@@ -32,17 +32,17 @@ const starterOptions = [
 ]
 
 // Computed title (still useful for internal logic if needed)
-const headerTitle = computed(() => {
-  if (viewMode.value === 'history') return 'History'
-  return activeSessionId.value ? 'Chat' : 'New Chat'
-})
+// const headerTitle = computed(() => {
+//   if (viewMode.value === 'history') return 'History'
+//   return activeSessionId.value ? 'Chat' : 'New Chat'
+// })
 
 // Helper to check if this is the latest assistant message
 const isLatestAssistantMessage = (index: number) => {
-  if (currentMessages.value[index].role !== 'assistant') return false
+  if (currentMessages.value[index]!.role !== 'assistant') return false
   // Find if there's any assistant message after this one
   for (let i = index + 1; i < currentMessages.value.length; i++) {
-    if (currentMessages.value[i].role === 'assistant') return false
+    if (currentMessages.value[i]!.role === 'assistant') return false
   }
   return true
 }
@@ -88,8 +88,8 @@ const handleNextQuestionClick = (question: string) => {
   <!-- Wrapper: Flex container to hold Sidebar + Main Window side-by-side -->
   <div
       v-if="isOpen"
-      class="flex items-start gap-3 font-sans transition-all duration-500 ease-out animate-scale-in"
-      :class="isMaximized ? 'h-[85vh] max-h-[1000px] w-auto aspect-[0.7]' : 'h-[60vh] w-auto aspect-[0.65]'"
+      class="flex items-start gap-3 font-sans transition-all duration-500 ease-out animate-scale-in  shadow-2xl shadow-black"
+      :class="isMaximized ? 'h-[85vh] max-h-[1000px] w-auto aspect-[0.7]' : 'h-[650px] max-h-[60vh] w-auto aspect-[0.65]'"
   >
 
     <!-- LEFT SIDEBAR (Floating Buttons) -->
@@ -104,10 +104,10 @@ const handleNextQuestionClick = (question: string) => {
 
     <!-- RIGHT MAIN WINDOW -->
     <div
-        class="flex-1 h-full flex flex-col overflow-hidden rounded-[32px] shadow-2xl ring-1"
+        class="flex-1 h-full flex flex-col overflow-hidden rounded-[32px] shadow-2xl ring-1 border-3 border-[var(--color-primary)]"
         :style="{
         backgroundColor: 'var(--color-background)',
-        borderColor: 'color-mix(in srgb, var(--color-text-dark) 10%, transparent)',
+        borderColor: ' var(--color-primary) ',
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
       }"
     >

@@ -20,17 +20,17 @@ export default defineConfig({
         },
 
     rollupOptions: {
-      output: {
-        // Ensure manualChunks helps separate heavy vendor libs if not lazy loading
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            // Bundle Vue and core deps together, split the rest
-            if (id.includes('vue') || id.includes('@vueuse')) {
-              return 'vendor-core';
-            }
-          }
-        }
-      }
+      // output: {
+      //   // Ensure manualChunks helps separate heavy vendor libs if not lazy loading
+      //   manualChunks(id) {
+      //     if (id.includes('node_modules')) {
+      //       // Bundle Vue and core deps together, split the rest
+      //       if (id.includes('vue') || id.includes('@vueuse')) {
+      //         return 'vendor-core';
+      //       }
+      //     }
+      //   }
+      // }
     },
     // Minify output
     minify: 'terser'

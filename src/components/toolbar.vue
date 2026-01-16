@@ -16,7 +16,7 @@ const emit = defineEmits<{
   <div class="flex flex-col gap-3 py-4">
     <!-- Floating Action Dock -->
     <div
-        class="flex flex-col gap-1 p-1.5 rounded-full backdrop-blur-md shadow-lg border border-3 transition-all duration-300"
+        class="flex flex-col gap-1 p-1.5 rounded-[32px] backdrop-blur-md shadow-lg border border-3 transition-all duration-300"
         :style="{
           backgroundColor: 'var(--color-background)',
           borderColor: 'var(--color-primary)',
