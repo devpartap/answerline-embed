@@ -133,7 +133,7 @@ const handleNextQuestionClick = (question: string) => {
         <history
             v-if="viewMode === 'history'"
             @select="handleSelectSession"
-            class="animate-fade-in h-full pt-16"
+            class="animate-fade-in h-full"
         />
 
         <template v-else>
@@ -143,7 +143,6 @@ const handleNextQuestionClick = (question: string) => {
               class="flex-1 overflow-y-auto px-6 flex flex-col gap-6 custom-scrollbar scroll-smooth"
               style="padding-top: 80px; padding-bottom: 120px;"
           >
-            <Transition name="page-fade" mode="out-in">
             <div v-if="currentMessages.length === 0" class="flex flex-col justify-end min-h-full pb-4">
               <div class="mb-auto mt-10 opacity-0 animate-fade-in-up" style="animation-delay: 100ms">
                 <div class="flex -space-x-3 mb-6">
@@ -192,7 +191,7 @@ const handleNextQuestionClick = (question: string) => {
                   <div class="absolute inset-0 bg-gradient-to-r from-[var(--color-primary)] to-transparent opacity-0 group-hover:opacity-5 transition-opacity duration-500"></div>
                   <div class="flex items-center justify-between relative z-10">
                     <span class="text-sm font-medium" :style="{ color: 'var(--color-text)' }">{{ option.label }}</span>
-                    <svg style="color: var(--color-primary)" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><!-- Icon from Lucide by Lucide Contributors - https://github.com/lucide-icons/lucide/blob/main/LICENSE --><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg>
+                    <svg style="color: var(--color-primary)" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><!-- Icon by Lucide Contributors --><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg>
                   </div>
                 </button>
               </div>
@@ -244,7 +243,7 @@ const handleNextQuestionClick = (question: string) => {
                       v-for="(question, index) in msg.next_questions"
                       :key="question"
                       @click="handleNextQuestionClick(question)"
-                      class="px-4 py-2 rounded-full border text-xs font-medium transition-all duration-300 hover:bg-[var(--color-primary)] hover:border-[var(--color-primary)] hover:text-[var(--color-surface)] animate-fade-in-up"
+                      class=" text-left px-4 py-2 rounded-full border text-xs font-medium transition-all duration-300 hover:bg-[var(--color-primary)] hover:border-[var(--color-primary)] hover:text-[var(--color-surface)] animate-fade-in-up"
                       :style="{
                         animationDelay: `${index * 100}ms`,
                         borderColor: 'rgba(255,255,255,0.15)',
@@ -256,9 +255,8 @@ const handleNextQuestionClick = (question: string) => {
                 </div>
               </div>
             </TransitionGroup>
-            </Transition>
 
-            <div v-if="isLoading" class="self-start">
+            <div v-if="isLoading && currentMessages.length > 0" class="self-start">
               <div
                   class="px-4 py-3 rounded-[26px] rounded-bl-sm border flex items-center gap-1.5"
                   :style="{
@@ -274,7 +272,7 @@ const handleNextQuestionClick = (question: string) => {
 
           </div>
 
-          <div class="absolute bottom-6 left-6 right-6 z-20">
+          <div class="absolute bottom-2 left-6 right-6 z-20">
             <div
                 class="relative rounded-[24px] overflow-hidden transition-all duration-300 focus-within:ring-1 focus-within:ring-[var(--color-primary)]/50 focus-within:shadow-[0_0_30px_-5px_var(--color-primary)]"
                 :class="serverStatus === 'offline' ? 'opacity-50 pointer-events-none' : ''"
