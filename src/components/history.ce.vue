@@ -18,7 +18,7 @@ const filteredSessions = computed(() => {
 
 // --- Time Logic ---
 const now = ref(Date.now())
-let interval: unknown
+let interval: number = 0
 
 const getRelativeTime = (ts: number) => {
   const diff = now.value - ts
