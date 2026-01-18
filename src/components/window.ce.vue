@@ -170,7 +170,7 @@ const toolbarPosition = computed(() => {
                 <ChatInput :is-loading="isLoading" :is-offline="serverStatus === 'offline'" @send="sendMessage" class="w-full text-[var(--color-text)] placeholder:text-white/20" />
               </div>
               <div class="text-center mt-3">
-                <p class="text-[10px] font-medium tracking-widest opacity-20 uppercase" :style="{ color: 'var(--color-text)' }">Powered by AnswerLine</p>
+                <p class="text-[10px] font-medium tracking-widest opacity-20 uppercase " :style="{ color: 'var(--color-text)' }">Powered by <a href="https://answerline.in/" target="_blank" class="font-800"> AnswerLine </a></p>
               </div>
             </div>
           </template>

@@ -98,6 +98,8 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
         return Object.values(sessions.value).sort((a, b) => b.lastUpdated - a.lastUpdated)
     })
 
+
+
     // --- ACTIONS ---
 
     const checkServerStatus = async (): Promise<void> => {
@@ -139,6 +141,10 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
                 startNewSession()
             }
         }
+    }
+
+    const prettifyAnswer = (answer: string): string => {
+        return answer.replace(/<ul>/gi, '<br><br><ul>').replace(/<\/ul>(?=[\s\S]+)/gi, '</ul><br>')
     }
 
     const sendMessage = async (text: string): Promise<void> => {
@@ -223,6 +229,8 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
                     answer: data.answer as unknown as string
                 }
             }
+
+            if(parsedAnswer.answer) parsedAnswer.answer = prettifyAnswer(parsedAnswer.answer)
 
             // Handle Response
             const botMsg: Message = {
