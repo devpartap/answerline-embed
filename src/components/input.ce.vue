@@ -80,16 +80,8 @@ watch(() => props.isLoading, (val) => {
             color: 'var(--color-surface)'
           }"
       >
-        <svg v-if="isLoading" class="animate-spin relative z-10" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 12a9 9 0 1 1-6.219-8.56" style="stroke: var(--color-text)"></path>
-        </svg>
-
-        <svg v-else xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-             class="relative z-10 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-          <line x1="22" y1="2" x2="11" y2="13"></line>
-          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-        </svg>
+        <svg v-if="isLoading" style="color: var(--color-text)" xmlns="http://www.w3.org/2000/svg" width=22 height="22" viewBox="0 0 24 24"><!-- Icon from SVG Spinners --><path fill="currentColor" d="M12,23a9.63,9.63,0,0,1-8-9.5,9.51,9.51,0,0,1,6.79-9.1A1.66,1.66,0,0,0,12,2.81h0a1.67,1.67,0,0,0-1.94-1.64A11,11,0,0,0,12,23Z"><animateTransform attributeName="transform" dur="0.75s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></svg>
+        <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="relative z-10 transition-transform duration-300 group-hover:translate-x-0.3 group-hover:-translate-y-0.3" viewBox="0 0 24 24"><!-- Icon from Lucide --><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11zm7.318-19.539l-10.94 10.939"/></svg>
 
         <div v-if="!isLoading && userInput.trim()" class="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
       </button>

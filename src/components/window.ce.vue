@@ -160,29 +160,32 @@ function getTransition() :string
                 <div class="grid grid-cols-1 gap-2 w-full mt-8">
                   <button v-for="(option, index) in starterOptions" :key="index" @click="sendMessage(option.message)" class="group relative text-left p-4 rounded-2xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-lg overflow-hidden" :style="{ animation: 'fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards', animationDelay: `${200 + (index * 50)}ms`, backgroundColor: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.08)', opacity: 0 }">
                     <div class="absolute inset-0 bg-gradient-to-r from-[var(--color-primary)] to-transparent opacity-0 group-hover:opacity-5 transition-opacity duration-500"></div>
-                    <div class="flex items-center justify-between relative z-10"><span class="text-sm font-medium" :style="{ color: 'var(--color-text)' }">{{ option.label }}</span><svg style="color: var(--color-primary)" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></div>
+                    <div class="flex items-center justify-between relative z-10"><span class="text-sm font-medium" :style="{ color: 'var(--color-text)' }">{{ option.label }}</span>
+                      <svg style="color: var(--color-primary)" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-7-7l7 7l-7 7"/></svg></div>
                   </button>
                 </div>
               </div>
 
               <TransitionGroup v-else name="msg" tag="div" class="flex flex-col gap-6">
                 <div v-for="(msg, index) in currentMessages" :key="msg.role + index" class="flex flex-col gap-2 max-w-[90%]" :class="msg.role === 'user' ? 'self-end items-end' : 'self-start items-start'">
-                  <div class="px-5 py-3.5 text-[14px] leading-relaxed relative backdrop-blur-sm border" :class="[ msg.role === 'user' ? 'rounded-[26px] rounded-br-[4px]' : 'rounded-[26px] rounded-bl-[4px]', msg.isError ? 'bg-red-500/10 border-red-500/50 text-red-100' : '' ]" :style="msg.role === 'user' && !msg.isError ? { backgroundColor: 'var(--color-primary)', color: 'var(--color-surface)', borderColor: 'transparent', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' } : !msg.isError ? { backgroundColor: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', borderColor: 'rgba(255,255,255,0.05)' } : {}">
+                  <div
+                      class="px-5 py-3.5 text-[14px] leading-relaxed relative backdrop-blur-sm border"
+                      :class="[ msg.role === 'user' ? 'rounded-[26px] rounded-br-[4px]' : 'rounded-[26px] rounded-bl-[4px]', msg.isError ? 'bg-red-500/10 border-red-500/50 text-red-100' : '' ]"
+                      :style="msg.role === 'user' && !msg.isError ? { backgroundColor: 'var(--color-primary)', color: 'var(--color-surface)', borderColor: 'transparent', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' } : !msg.isError ? { backgroundColor: 'rgba(255,255,255,0.05)', color: 'var(--color-text)', borderColor: 'rgba(255,255,255,0.05)' } : {}">
+
                     <div v-if="msg.role === 'assistant'" class="prose prose-sm prose-invert max-w-none prose-p:leading-relaxed" v-html="msg.content"></div>
                     <div v-else class="font-medium">{{ msg.content }}</div>
                   </div>
                   <div v-if="msg.role === 'assistant' && isLatestAssistantMessage(index) && msg.next_questions?.length && !isLoading" class="flex flex-wrap gap-2 mt-1">
-                    <button v-for="(question, qIdx) in msg.next_questions" :key="question" @click="handleNextQuestionClick(question)" class="text-left px-4 py-2 rounded-full border text-xs font-medium transition-all duration-300 hover:bg-[var(--color-primary)] hover:border-[var(--color-primary)] hover:text-[var(--color-surface)] animate-fade-in-up" :style="{ animationDelay: `${qIdx * 100}ms`, borderColor: 'rgba(255,255,255,0.15)', color: 'var(--color-text)' }">{{ question }}</button>
+                    <button v-for="(question, qIdx) in msg.next_questions" :key="question" @click="handleNextQuestionClick(question)" class="text-left px-4 py-2 rounded-full border text-xs font-medium transition-all duration-300 hover:bg-[var(--color-primary)] hover:border-[var(--color-primary)] hover:text-[var(--color-surface)] animate-fade-in-up" :style="{ animationDelay: `${qIdx * 100}ms`, borderColor: 'rgba(255,255,255,0.15)', color: 'var(--color-text)' }">
+                      {{ question }}
+                    </button>
                   </div>
                 </div>
               </TransitionGroup>
 
               <div v-if="isLoading && currentMessages.length > 0" class="self-start">
-                <div class="px-4 py-3 rounded-[26px] rounded-bl-sm border flex items-center gap-1.5" :style="{ backgroundColor: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.05)' }">
-                  <div class="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce [animation-delay:-0.3s]"></div>
-                  <div class="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce [animation-delay:-0.15s]"></div>
-                  <div class="w-1.5 h-1.5 rounded-full bg-white/40 animate-bounce"></div>
-                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" style="color: var(--color-primary)" viewBox="0 0 24 24"><!-- Icon from SVG Spinners by Utkarsh Verma - https://github.com/n3r4zzurr0/svg-spinners/blob/main/LICENSE --><circle cx="4" cy="12" r="3" fill="currentColor"><animate id="SVGKiXXedfO" attributeName="cy" begin="0;SVGgLulOGrw.end+0.25s" calcMode="spline" dur="0.6s" keySplines=".33,.66,.66,1;.33,0,.66,.33" values="12;6;12"/></circle><circle cx="12" cy="12" r="3" fill="currentColor"><animate attributeName="cy" begin="SVGKiXXedfO.begin+0.1s" calcMode="spline" dur="0.6s" keySplines=".33,.66,.66,1;.33,0,.66,.33" values="12;6;12"/></circle><circle cx="20" cy="12" r="3" fill="currentColor"><animate id="SVGgLulOGrw" attributeName="cy" begin="SVGKiXXedfO.begin+0.2s" calcMode="spline" dur="0.6s" keySplines=".33,.66,.66,1;.33,0,.66,.33" values="12;6;12"/></circle></svg>
               </div>
             </div>
 
