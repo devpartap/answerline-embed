@@ -56,14 +56,19 @@ const handleNextQuestionClick = (question: string) => { sendMessage(question) }
 // --- Computed Classes for Layout Modes ---
 const containerClasses = computed(() => {
   if (props.layoutMode === 'mobile') {
-    return 'fixed bottom-0 left-0 w-full h-[85vh] items-end pb-0'
+    // ADDED: max-h-[85vh] to match the height, allowing smooth transition if floating has max-h
+    return 'fixed bottom-0 right-0 w-full h-[85vh] max-h-[85vh] items-end pb-0'
   }
+
   if (props.layoutMode === 'sidebar') {
-    return 'fixed top-0 right-0 h-full w-[450px] items-start pr-0'
+    // ADDED: max-h-[100vh]
+    // Without this, the browser tries to animate "none" -> "80vh", causing the lag.
+    return 'fixed bottom-0 right-0 h-[100vh] max-h-[100vh] w-[450px] items-start pr-0'
   }
+
   // Default Floating
   return isMaximized.value
-      ? 'fixed bottom-6 right-6 h-[85vh] max-h-[1000px] w-[90vw] max-w-[1200px] items-start'
+      ? 'fixed bottom-6 right-6 h-[85vh] max-h-[1080px] w-[calc(85vh*0.69)] items-start'
       : 'fixed bottom-6 right-6 h-[650px] max-h-[80vh] w-[450px] items-start'
 })
 
@@ -78,11 +83,27 @@ const toolbarPosition = computed(() => {
   return 'sticky z-50 shrink-0 relative -left-4' // Moves toolbar slightly out to left
 })
 
+function getTransition() :string
+{
+  if(props.layoutMode === 'mobile')
+  {
+    return 'slide-up';
+  }
+  else if(props.layoutMode === 'sidebar')
+  {
+    return 'slide-right'
+  }
+  else
+  {
+    return "fade-scale"
+  }
+}
+
 </script>
 
 <template>
   <Transition
-      :name="layoutMode === 'mobile' ? 'slide-up' : (layoutMode === 'sidebar' ? 'slide-right' : 'fade-scale')"
+      :name="getTransition()"
   >
     <div
         v-if="isOpen"
