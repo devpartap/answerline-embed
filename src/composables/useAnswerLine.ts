@@ -8,8 +8,9 @@ import type {
     ChatResponse,
     ScopeState,
     UseAnswerLineReturn,
-    WidgetConfig
+    WidgetConfig,
 } from '../types/embed.types.ts';
+import {widget_config} from "../store/store.ts";
 
 // --- CONFIG ---
 const API_BASE_URL = import.meta.env.PROD ? import.meta.env.VITE_SERVER_URL : 'http://127.0.0.1:8000'
@@ -144,6 +145,7 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
     }
 
     const prettifyAnswer = (answer: string): string => {
+        // return answer
         return answer.replace(/<ul>/gi, '<br><br><ul>').replace(/<\/ul>(?=[\s\S]+)/gi, '</ul><br>')
     }
 
@@ -156,6 +158,7 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
             content: text,
             timestamp: Date.now()
         }
+
 
         if (activeSessionId.value) {
             const scopedSessions = getScopedState(currentScope.value).sessions
@@ -173,6 +176,7 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
             const payload = {
                 user_id: userId.value,
                 session_id: activeSessionId.value,
+                client_id: widget_config.tokenId,
                 question: text,
             }
 
@@ -219,10 +223,7 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
             }
 
             try {
-                parsedAnswer =
-                    typeof data.answer === 'string'
-                        ? JSON.parse(data.answer)
-                        : data.answer
+                parsedAnswer = data.answer
             } catch (err) {
                 console.error('Failed to parse answer JSON', err)
                 parsedAnswer = {

@@ -38,6 +38,14 @@ export interface WidgetConfig {
         titleText?:string,
         titleTextEmo?:string,
         displayQuestions?:{label:string,message:string}[],
+    },
+    theme:{
+        primary:string,
+        surface:string,
+        background:string,
+        text:string,
+        text_dark:string,
+        font:string
     }
 }
 

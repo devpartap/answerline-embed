@@ -23,6 +23,8 @@ onMounted(() => {
   if (window.innerWidth < 900 && window.innerWidth >= 640) {
     isSidebarPreferred.value = true
   }
+
+  console.log(`Answerline Loaded with ID ${widget_config}`)
 })
 onUnmounted(() => window.removeEventListener('resize', handleResize))
 
@@ -45,7 +47,6 @@ watch(isOpen, (newVal) => {
   if (newVal) checkServerStatus()
 })
 
-console.log(widget_config.tokenId)
 </script>
 
 <template>

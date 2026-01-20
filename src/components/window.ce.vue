@@ -23,7 +23,7 @@ const isMaximized = ref(false)
 
 const starterOptions = [
   { label: 'Know about our services', message: 'What are your services?' },
-  { label: 'Our Success Stories', message: 'Who are your biggest customers?' },
+  { label: 'What\'s our ROI & Results', message: 'What\'s our ROI & Results?' },
   { label: 'Tell Us About Your Problem', message: 'Can you help me with my problem?' },
   { label: 'Top Brands we have worked with', message: 'What are the top brands you have worked with?' },
 ]
@@ -107,7 +107,7 @@ function getTransition() :string
   >
     <div
         v-if="isOpen"
-        class="flex gap-0 font-sans antialiased transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] z-[9999]"
+        class="flex font-sans antialiased transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] z-[9999]"
         :class="containerClasses"
     >
 
