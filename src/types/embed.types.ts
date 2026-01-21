@@ -31,22 +31,26 @@ export interface ScopeState {
     activeSessionId: Ref<string | null>
 }
 
+export interface WidgetUi{
+    appName:string,
+    avatars?:string[],
+    titleText?:string,
+    titleTextEmo?:string,
+    displayQuestions?:{label:string,message:string}[],
+}
+
+export interface WidgetTheme{
+    primary:string,
+    surface:string,
+    background:string,
+    text:string,
+    text_dark:string,
+    font:string
+}
+
 export interface WidgetConfig {
-    ui:{
-        appName:string,
-        avatars?:string[],
-        titleText?:string,
-        titleTextEmo?:string,
-        displayQuestions?:{label:string,message:string}[],
-    },
-    theme:{
-        primary:string,
-        surface:string,
-        background:string,
-        text:string,
-        text_dark:string,
-        font:string
-    }
+    ui:WidgetUi
+    theme:WidgetTheme
 }
 
 // Return type for the composable
@@ -55,7 +59,7 @@ export interface UseAnswerLineReturn {
     activeSessionId: ComputedRef<string | null>
     currentMessages: ComputedRef<Message[]>
     sessionList: ComputedRef<Session[]>
-    getWidgetInfo: (idToken: string) => Promise<WidgetConfig | null>
+    getWidgetConfig: () => Promise<boolean>
     isLoading: Ref<boolean>
     serverStatus: Ref<'online' | 'offline' | 'checking'>
     currentScope: ComputedRef<string>

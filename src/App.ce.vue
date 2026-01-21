@@ -1,13 +1,28 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onUnmounted, computed } from 'vue'
+import {ref, watch, onMounted, onUnmounted, computed, onBeforeMount} from 'vue'
 import { useAnswerLine } from "./composables/useAnswerLine.ts"
 import { defineAsyncComponent } from 'vue'
 import { widget_config } from './store/store.ts'
 
+
+
 const ChatWindow = defineAsyncComponent(() => import('./components/window.ce.vue'))
 
 const isOpen = ref(false)
-const { checkServerStatus } = useAnswerLine()
+const { checkServerStatus, getWidgetConfig } = useAnswerLine()
+
+const active = ref(false)
+
+onBeforeMount(async () => {
+  try {
+    active.value = await getWidgetConfig()
+
+  }
+  catch (e)
+  {
+    console.error("Answerline: Failed To Fetch Config: ", e)
+  }
+})
 
 // --- Responsiveness & Layout Logic ---
 const windowWidth = ref(window.innerWidth)
@@ -24,7 +39,7 @@ onMounted(() => {
     isSidebarPreferred.value = true
   }
 
-  console.log(`Answerline Loaded with ID ${widget_config}`)
+  console.log(`Answerline Loaded with ID ${widget_config.tokenId}`)
 })
 onUnmounted(() => window.removeEventListener('resize', handleResize))
 
@@ -50,7 +65,7 @@ watch(isOpen, (newVal) => {
 </script>
 
 <template>
-  <div class="font-sans text-base antialiased">
+  <div v-if="active" class="font-sans text-base antialiased">
     <ChatWindow
         :is-open="isOpen"
         :layout-mode="layoutMode"

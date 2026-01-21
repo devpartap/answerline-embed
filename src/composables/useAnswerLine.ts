@@ -2,13 +2,13 @@ import {ref, computed,} from 'vue'
 import {useStorage} from '@vueuse/core'
 
 
+
 import type {
     Message,
     Session,
     ChatResponse,
     ScopeState,
     UseAnswerLineReturn,
-    WidgetConfig,
 } from '../types/embed.types.ts';
 import {widget_config} from "../store/store.ts";
 
@@ -276,9 +276,49 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
     }
 
 
-    const getWidgetInfo = async (tokenId: string): Promise<WidgetConfig | null> => {
-       console.log(tokenId)
-        return null
+    const  getWidgetConfig = async (): Promise<boolean> => {
+
+        if (!widget_config.tokenId) {
+            throw new Error('Client ID is required to fetch configuration.');
+        }
+        const clientId = widget_config.tokenId
+
+        const MAX_RETRIES = 5;
+
+        let lastError;
+
+        for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+            try {
+                let url = `https://answerline.in/api/getConf?client_id=${clientId}`
+
+                if (import.meta.env.MODE === 'development') {
+                    url = `http://localhost:3000/api/getConf?client_id=${clientId}`
+                }
+
+                const response = await fetch(url, {
+                    method: 'GET'
+                });
+
+                const response_data = await response.json();
+
+                widget_config.ui = response_data.ui
+                widget_config.theme = response_data.theme
+
+                return true;
+
+            } catch (error) {
+                lastError = error;
+                console.warn(`Attempt ${attempt}/${MAX_RETRIES} failed for client ${clientId}.`);
+
+                if (attempt === MAX_RETRIES) break;
+
+            }
+            await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+
+        // If all retries failed, throw the last error encountered
+        console.error(`Failed to load config for ${clientId} after ${MAX_RETRIES} attempts.`);
+        throw lastError;
     }
 
 
@@ -290,7 +330,7 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
         sessionList,
         isLoading,
         serverStatus,
-        getWidgetInfo,
+        getWidgetConfig,
         currentScope, // Exposed for debugging if needed
         checkServerStatus,
         sendMessage,
