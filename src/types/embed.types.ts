@@ -36,6 +36,7 @@ export interface WidgetUi{
     avatars?:string[],
     titleText?:string,
     titleTextEmo?:string,
+    description?:string,
     displayQuestions?:{label:string,message:string}[],
 }
 

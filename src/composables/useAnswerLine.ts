@@ -8,7 +8,7 @@ import type {
     Session,
     ChatResponse,
     ScopeState,
-    UseAnswerLineReturn,
+    UseAnswerLineReturn, WidgetConfig,
 } from '../types/embed.types.ts';
 import {widget_config} from "../store/store.ts";
 
@@ -299,7 +299,7 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
                     method: 'GET'
                 });
 
-                const response_data = await response.json();
+                const response_data : WidgetConfig = await response.json();
 
                 widget_config.ui = response_data.ui
                 widget_config.theme = response_data.theme

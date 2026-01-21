@@ -4,6 +4,8 @@ import { useAnswerLine } from "../composables/useAnswerLine.ts"
 import Toolbar from "./toolbar.vue"
 import history from "../components/history.ce.vue"
 import ChatInput from "../components/input.ce.vue"
+import {widget_config} from "../store/store.ts";
+
 
 // Receive layoutMode from parent
 const props = defineProps<{
@@ -21,7 +23,7 @@ const viewMode = ref<'chat' | 'history'>('chat')
 const chatBodyRef = ref<HTMLElement | null>(null)
 const isMaximized = ref(false)
 
-const starterOptions = [
+const starterOptions = widget_config.ui?.displayQuestions ||  [
   { label: 'Know about our services', message: 'What are your services?' },
   { label: 'What\'s our ROI & Results', message: 'What\'s our ROI & Results?' },
   { label: 'Tell Us About Your Problem', message: 'Can you help me with my problem?' },
@@ -137,7 +139,7 @@ function getTransition() :string
              :style="(viewMode == 'chat' && currentMessages.length == 0) ? { background: 'radial-gradient(circle, var(--color-primary) 30%, transparent 70%)' } : {}"></div>
 
         <div v-if="viewMode == 'chat' && currentMessages.length == 0" class="absolute top-0 left-0 right-0 z-30 px-6 py-5 flex items-center justify-between pointer-events-none">
-          <div class="text-[10px] font-bold tracking-widest opacity-30 uppercase" :style="{ color: 'var(--color-text)' }">Growzy AI</div>
+          <div class="text-[10px] font-bold tracking-widest opacity-30 uppercase" :style="{ color: 'var(--color-text)' }">{{widget_config.ui?.appName}}</div>
           <div class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/20 backdrop-blur-sm border border-white/5">
             <span class="w-1.5 h-1.5 rounded-full shadow-[0_0_8px_currentColor]" :class="{ 'bg-emerald-400 text-emerald-400': serverStatus === 'online', 'bg-rose-500 text-rose-500': serverStatus === 'offline', 'bg-amber-400 text-amber-400': serverStatus === 'checking' }"></span>
             <span class="text-[10px] font-semibold tracking-wide" :style="{ color: 'var(--color-text)' }">{{ serverStatus === 'online' ? 'Connected' : 'Offline' }}</span>
@@ -152,9 +154,9 @@ function getTransition() :string
               <div v-if="currentMessages.length === 0" class="flex flex-col justify-end min-h-full pb-4">
                 <div class="mb-auto mt-10 opacity-0 animate-fade-in-up" style="animation-delay: 100ms">
                   <div class="flex -space-x-3 mb-6">
-                    <div v-for="i in 3" :key="i" class="w-10 h-10 rounded-full border-2 bg-white/10 overflow-hidden relative"><img :src="`https://i.pravatar.cc/100?img=${7 + i}`" class="w-full h-full object-cover opacity-80 mix-blend-luminosity hover:mix-blend-normal transition-all" /></div>
+                    <div v-for="(i,index) in widget_config.ui?.avatars" :key="index" class="w-10 h-10 rounded-full border-2 bg-white/10 overflow-hidden relative"><img :alt="`${index}`" :src="`${i}`" class="w-full h-full object-cover opacity-80 mix-blend-luminosity hover:mix-blend-normal transition-all" /></div>
                   </div>
-                  <h1 class="text-4xl font-light tracking-tight mb-2" :style="{ color: 'var(--color-text)' }">Hello there <span class="animate-wave inline-block origin-[70%_70%]">👋</span></h1>
+                  <h1 class="text-4xl font-light tracking-tight mb-2" :style="{ color: 'var(--color-text)' }">{{widget_config.ui?.titleText}} <span class="animate-wave inline-block origin-[70%_70%]">{{widget_config.ui?.titleTextEmo}}</span></h1>
                   <p class="text-sm opacity-60 leading-relaxed max-w-xs" :style="{ color: 'var(--color-text)' }">I'm your AI concierge. Choose a topic below or type anything to get started.</p>
                 </div>
                 <div class="grid grid-cols-1 gap-2 w-full mt-8">
