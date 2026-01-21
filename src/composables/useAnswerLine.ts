@@ -105,16 +105,26 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
 
     const checkServerStatus = async (): Promise<void> => {
         if (serverStatus.value === 'online') return
-        serverStatus.value = 'checking'
-        try {
-            const controller = new AbortController()
-            setTimeout(() => controller.abort(), 5000)
-            const res = await fetch(`${API_BASE_URL}/`, {signal: controller.signal})
-            serverStatus.value = res.ok ? 'online' : 'offline'
-        } catch (e) {
-            console.error('Failed to check server status', e)
-            serverStatus.value = 'offline'
+
+        for (let attempt = 1; attempt <= 5; attempt++) {
+            try {
+                const controller = new AbortController()
+                setTimeout(() => controller.abort(), 5000)
+                const res = await fetch(`${API_BASE_URL}/`, {signal: controller.signal})
+                if (res.ok) {
+                    serverStatus.value = 'online'
+                    return
+                }
+            } catch (e) {
+                console.error(`Failed to check server status (attempt ${attempt}/5)`, e)
+            }
+
+            if (attempt < 5) {
+                await new Promise(resolve => setTimeout(resolve, 2000))
+            }
         }
+
+        serverStatus.value = 'offline'
     }
 
     const startNewSession = (): void => {

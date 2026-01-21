@@ -142,7 +142,7 @@ function getTransition() :string
           <div class="text-[10px] font-bold tracking-widest opacity-30 uppercase" :style="{ color: 'var(--color-text)' }">{{widget_config.ui?.appName}}</div>
           <div class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/20 backdrop-blur-sm border border-white/5">
             <span class="w-1.5 h-1.5 rounded-full shadow-[0_0_8px_currentColor]" :class="{ 'bg-emerald-400 text-emerald-400': serverStatus === 'online', 'bg-rose-500 text-rose-500': serverStatus === 'offline', 'bg-amber-400 text-amber-400': serverStatus === 'checking' }"></span>
-            <span class="text-[10px] font-semibold tracking-wide" :style="{ color: 'var(--color-text)' }">{{ serverStatus === 'online' ? 'Connected' : 'Offline' }}</span>
+            <span class="text-[10px] font-semibold tracking-wide" :style="{ color: 'var(--color-text)' }">{{ serverStatus === 'online' ? 'Connected' : serverStatus === 'checking' ? 'Connecting' : 'Offline' }}</span>
           </div>
         </div>
 

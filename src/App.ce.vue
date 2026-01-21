@@ -10,12 +10,13 @@ import {applyTheme} from "./utils/theme.ts";
 const ChatWindow = defineAsyncComponent(() => import('./components/window.ce.vue'))
 
 const isOpen = ref(false)
-const { checkServerStatus, getWidgetConfig, serverStatus } = useAnswerLine()
+const { checkServerStatus, getWidgetConfig } = useAnswerLine()
 
 const active = ref(false)
 
 onBeforeMount(async () => {
   try {
+    checkServerStatus().then()
     active.value = await getWidgetConfig()
     applyTheme(widget_config.theme,document.querySelector("answerline-widget") as HTMLElement )
   }
@@ -59,19 +60,9 @@ const toggleLayout = () => {
   isSidebarPreferred.value = !isSidebarPreferred.value
 }
 
-watch(isOpen, async (newVal) => {
+watch(isOpen, (newVal) => {
   if (newVal) {
-    let attempts = 0
-    const maxAttempts = 5
-    const delay = 2000 // 2 seconds
-
-     await checkServerStatus()
-
-    while (serverStatus.value == "offline" && attempts < maxAttempts) {
-      attempts++
-      await new Promise(resolve => setTimeout(resolve, delay))
-      await checkServerStatus()
-    }
+     checkServerStatus()
   }
 })
 
