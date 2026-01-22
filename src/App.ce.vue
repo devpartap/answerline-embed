@@ -77,12 +77,12 @@ watch(isOpen, (newVal) => {
         @toggle-layout="toggleLayout"
     />
 
-    <div v-if="!isOpen" class="fixed bottom-6 right-6 z-50 p-5">
+    <div v-if="!isOpen" class="fixed bottom-6 right-0 sm:right-6 z-50 p-0 sm:p-5">
       <button
           @click="toggleChat"
           class="chat-toggle-btn relative flex h-32 w-32 items-center justify-center rounded-full border-none cursor-pointer transition-all duration-300 ease-in-out hover:scale-110 active:scale-95"
       >
-        <img src="/public/icon.avif" loading="lazy" alt="icon" class="w-[100%] h-auto antialiased" />
+        <img :src="widget_config.ui?.icon" loading="lazy" alt="icon" class="w-[100%] h-auto antialiased" />
       </button>
     </div>
   </div>

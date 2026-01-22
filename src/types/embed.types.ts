@@ -1,5 +1,6 @@
 
 import type {ComputedRef, Ref} from "vue";
+import type {ThemeConfig, UIConfig} from "./firestore.types.ts";
 
 export interface Message {
     role: 'user' | 'assistant'
@@ -31,27 +32,9 @@ export interface ScopeState {
     activeSessionId: Ref<string | null>
 }
 
-export interface WidgetUi{
-    appName:string,
-    avatars?:string[],
-    titleText?:string,
-    titleTextEmo?:string,
-    description?:string,
-    displayQuestions?:{label:string,message:string}[],
-}
-
-export interface WidgetTheme{
-    primary:string,
-    surface:string,
-    background:string,
-    text:string,
-    text_dark:string,
-    font:string
-}
-
 export interface WidgetConfig {
-    ui:WidgetUi
-    theme:WidgetTheme
+    ui:UIConfig
+    theme:ThemeConfig
 }
 
 // Return type for the composable

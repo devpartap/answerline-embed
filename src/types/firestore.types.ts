@@ -10,6 +10,7 @@ export interface UIConfig {
     titleText?: string;
     titleTextEmo?: string;
     displayQuestions?: DisplayQuestion[];
+    icon?:string;
 }
 
 export interface ThemeConfig {
@@ -19,9 +20,4 @@ export interface ThemeConfig {
     text: string;
     text_dark: string;
     font: string;
-}
-
-export interface WidgetConfig {
-    ui: UIConfig;
-    theme: ThemeConfig;
 }

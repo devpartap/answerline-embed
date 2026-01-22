@@ -1,7 +1,6 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { resolve } from 'path'
-import packageJson from './package.json' // Import version
 
 import UnoCSS from 'unocss/vite'
 import checker from 'vite-plugin-checker'
@@ -24,7 +23,7 @@ export default defineConfig({
         lib: {
           entry: resolve(__dirname, 'src/widget.ts'),
           name: 'AnswerLineWidget',
-          fileName: (format) => `widget.${packageJson.version}.${format}.js`
+          fileName: (format) => `answerline-widget.${format}.js`
         },
 
     rollupOptions: {

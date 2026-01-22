@@ -155,8 +155,10 @@ export const useAnswerLine = (): UseAnswerLineReturn => {
     }
 
     const prettifyAnswer = (answer: string): string => {
-        // return answer
-        return answer.replace(/<ul>/gi, '<br><br><ul>').replace(/<\/ul>(?=[\s\S]+)/gi, '</ul><br>')
+        return answer
+            .replace(/<a /gi, "<a style='color: var(--color-primary); font-weight: 600;' ")
+            .replace(/<ul>/gi, '<br><br><ul>')
+            .replace(/<\/ul>(?=[\s\S]+)/gi, '</ul><br>');
     }
 
     const sendMessage = async (text: string): Promise<void> => {
